@@ -199,7 +199,7 @@ const footer=`<footer class="footer"><div class="container">
 
 const lightbox=`<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photograph viewer"><button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Close">&times;</button>
 <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Previous photograph">${chevL}</button>
-<span class="lb-wrap"><img id="lbImg" src="" alt=""></span><button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Next photograph">${chevR}</button></div>`;
+<span class="lb-wrap"><img id="lbImg" alt=""></span><button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Next photograph">${chevR}</button></div>`;
 const toTop=`<button class="totop" id="toTop" type="button" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`;
 const cookieNotice=`<div class="cookie-notice" id="cookieNotice" role="region" aria-label="Cookie notice" hidden>
 <div class="cookie-inner"><p>We use essential cookies to run the site. Say yes and we also use Google Analytics to count visits and see which pages get read &mdash; never advertising, never cross-site tracking. Choose &ldquo;Only essential&rdquo; and no analytics loads at all. Details in our <a href="/cookie">Cookie Policy</a>.</p>
@@ -398,7 +398,7 @@ const chapter=(c,i)=>`<section class="ch${i%2?' ch--flip':''}" id="${c.id}" data
 </div>
 ${bento(c,i%2===1)}
 </div></section>`;
-const STEPS=[['Reach out','Tell us the date, where it is and what you most want to remember.'],['The shoot','A relaxed session. We tell you where to stand and when to move, so you never have to wonder what to do with your hands.'],['Your gallery','Every photo edited by hand and delivered in 10 to 21 days.']];
+const STEPS=[['Reach out','Tell us the date, where it is and what you most want to remember.'],['The shoot','A relaxed session, somewhere that means something to you. It’s your time, so it moves at your pace.'],['Your gallery','Every photo edited by hand and delivered in 10 to 21 days.']];
 const TEASE=[['Portraits','Thirty minutes or a full session, in one outfit or several.',85,'pk-portraits'],['Family &amp; Maternity','Newborns, bumps and growing families.',179,'pk-family'],['Events &amp; Showers','Two hours to six, across Ontario.',399,'pk-events'],['Weddings','From a three-hour micro-wedding to a full documentary day.',1195,'pk-weddings'],['Architecture','Interiors and exteriors, by the half or full day.',750,'pk-architecture']];
 
 const home=head('Aura Films, Wedding and Portrait Photography in Kingston','Aura Films is a Kingston photography studio for weddings, portraits, family and architecture. Every frame shot and hand-graded by Albin.','')+nav('Home')+`
@@ -615,7 +615,7 @@ const szChart=`<figure class="sz-chart reveal" aria-labelledby="szChartCap">
 const SZ_FAQ=[
  {q:'How much is a mini session?', a:'$85 for the fall dates and $100 for the holiday and snow dates. Either way you get twenty minutes, twelve photographs edited by hand and up to four people. If you love more of the gallery, ten more edited photographs are $75.'},
  {q:'How do I book a slot?', a:'Pick a date and a time in the form below. We confirm by email within a day, with the payment details. Your slot is held once it is paid, first come, first served. Each day has six slots.'},
- {q:'Where are the sessions?', a:'In Kingston. Albin picks one spot for each day, the week before, based on where the light and the season look best. You get the exact location and parking with your confirmation.'},
+ {q:'Where are the sessions?', a:'In and around Kingston. If there’s a place that means something to you, tell us when you book and we’ll talk it through. Either way, you’ll have the exact spot and parking details before your session.'},
  {q:'Will there be snow?', a:'For the January dates, almost certainly. In all sixteen winters with records since 2009, Kingston had snow on the ground every day of that week. For the December dates, it is closer to a coin toss, which is why those are holiday sessions first and snow sessions only if the weather obliges.'},
  {q:'What if the weather is bad?', a:'If it rains, or Environment Canada issues a cold or freezing-rain warning for Kingston, we move your session to the weather date at the same time, free. Ordinary cold is not a reason to move: dress for it and we keep the session moving.'},
  {q:'Can I bring more than four people, or a dog?', a:'Minis are built for up to four people. For a bigger group, book a regular family session. Ask about a dog when you book and we will tell you whether the location suits one.'},
@@ -670,7 +670,7 @@ ${szCard({name:'Snow Minis',short:'snow',badge:'Snow on the ground, 16 winters o
 
 <section class="sec sz-how" data-c="22,18,16"><div class="container">
 <h2 class="h-xl reveal">How a mini <em>works.</em></h2>
-<ol class="steps steps--4">${[['Request','Choose a date and a time below. Six slots a day, first come, first served.'],['Confirm','We reply within a day with payment details. Paid means the slot is yours.'],['Shoot','Twenty relaxed minutes. Albin tells you where to stand and when to move.'],['Gallery','Twelve photographs, each edited by hand, in your online gallery within ten days.']].map(([t,d],i)=>`<li class="step reveal"><span class="step-n">0${i+1}</span><h3 class="h-md">${t}</h3><p>${d}</p></li>`).join('')}</ol>
+<ol class="steps steps--4">${[['Request','Choose a date and a time below. Six slots a day, first come, first served.'],['Confirm','We reply within a day with payment details. Paid means the slot is yours.'],['Shoot','Twenty relaxed minutes with your people, at your pace.'],['Gallery','Twelve photographs, each edited by hand, in your online gallery within ten days.']].map(([t,d],i)=>`<li class="step reveal"><span class="step-n">0${i+1}</span><h3 class="h-md">${t}</h3><p>${d}</p></li>`).join('')}</ol>
 </div></section>
 
 <div class="container lp-body sz-faq">

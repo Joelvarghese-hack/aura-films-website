@@ -317,7 +317,8 @@
   /* ── section jumper follows you ── */
   (function(){
     var links=[].slice.call(document.querySelectorAll('.jump a')); if(!links.length) return;
-    var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+    /* only same-page anchors have a section to follow; a link to another page (/seasonal) has none */
+    var secs=links.map(function(a){ var h=a.getAttribute('href')||''; return h.length>1&&h.charAt(0)==='#'?document.querySelector(h):null; });
     onScroll(function(){
       var idx=-1;
       for(var i=0;i<secs.length;i++) if(secs[i]&&secs[i].getBoundingClientRect().top<innerHeight*.4) idx=i;
