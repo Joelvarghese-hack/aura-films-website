@@ -1,0 +1,10 @@
+{
+ "how_to_use": "When a mini-session slot is paid, add its start time (as shown on the page, e.g. \"3:45\") under its date, then rebuild and push. The page marks it booked and stops offering it.",
+ "updated": "2026-11-27",
+ "taken": {
+  "2026-12-12": [],
+  "2026-12-13": [],
+  "2027-01-23": [],
+  "2027-01-24": []
+ }
+}

@@ -827,3 +827,88 @@ select.fi option{background:#16120F;color:#F6F1EA}
   .sz-flag{font-size:9.5px;letter-spacing:.02em}
 }
 @media(prefers-reduced-motion:reduce){.sz-status i::after{animation:none}}
+
+/* ─── seasonal: a season that has passed stays on the page, closed kindly ─── */
+.sz-card [hidden],.sz-day [hidden],.sz-strip[hidden]{display:none!important}
+.sz-done{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 13px;border-radius:999px;
+  font:600 12.5px/1.2 var(--d);letter-spacing:.03em;background:var(--panel-2);border:1px solid var(--line-2);color:var(--paper-2)}
+.sz-card.is-closed .sz-price,.sz-card.is-closed .tier-list,.sz-card.is-closed .sz-days,
+.sz-card.is-closed .sz-legend,.sz-card.is-closed .sz-rain{opacity:.46}
+.sz-card.is-closed .sz-slots li span,.sz-day.is-past .sz-slots li span{text-decoration:line-through;text-decoration-thickness:1px}
+.sz-day.is-past{opacity:.55}
+.sz-book--closed{background:transparent;border:1px solid var(--line-2);color:var(--paper);cursor:pointer;
+  transition:transform .45s var(--e3),border-color .3s var(--e),background-color .3s var(--e)}
+.sz-book--closed:hover,.sz-book--closed:focus-visible{border-color:var(--acc);background:var(--panel-2);transform:translateY(-2px)}
+.sz-book--closed:active{transform:translateY(0) scale(.98)}
+.sz-status--done i,.sz-status--done i::after{background:var(--paper-3);animation:none}
+.sz-jump a.is-closed b{font-weight:500;color:var(--paper-2)}
+.sz-jump a.is-closed span{color:var(--paper-3)}
+/* booked slots, read from /slots.json */
+.sz-slots li.is-taken{opacity:.42}
+.sz-slots li.is-taken span{text-decoration:line-through;text-decoration-thickness:1px}
+.sz-left{margin-left:8px;padding:3px 8px;border-radius:999px;font:600 11.5px/1 var(--d);letter-spacing:.02em;background:var(--acc);color:#16120F;vertical-align:1px}
+.sz-day.is-full .sz-left{background:var(--panel-2);color:var(--paper-2)}
+.sz-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the note a closed season gives: its own little scene */
+.sz-oops{--ink:#16120F;--paper:#F6F1EA;--paper-2:rgba(246,241,234,.80);--paper-3:rgba(246,241,234,.62);--acc:#EDB57E;
+  --line:rgba(246,241,234,.14);--line-2:rgba(246,241,234,.28);--panel:rgba(246,241,234,.06);--panel-2:rgba(246,241,234,.10);
+  position:fixed;inset:0;z-index:420;display:grid;place-items:center;padding:clamp(14px,3vw,40px)}
+.sz-oops[hidden]{display:none}
+.sz-oops-scrim{position:absolute;inset:0;background:rgba(10,8,7,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .45s var(--e)}
+.sz-oops-card{position:relative;overflow:hidden;isolation:isolate;width:min(600px,100%);min-height:min(460px,86svh);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:clamp(70px,10vw,96px) clamp(24px,5vw,56px) clamp(84px,12vw,110px);border-radius:var(--r-xl);color:var(--paper);
+  box-shadow:0 60px 120px -40px rgba(0,0,0,.85),0 24px 48px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);
+  opacity:0;transform:translateY(28px) scale(.96);transition:opacity .45s var(--e),transform .7s var(--e3)}
+.sz-oops.is-open .sz-oops-scrim{opacity:1}
+.sz-oops.is-open .sz-oops-card{opacity:1;transform:none}
+.sz-oops[data-theme="fall"] .sz-oops-card{background:radial-gradient(120% 80% at 50% 0%,#8a3f17 0%,#5a2810 46%,#2c140a 100%)}
+.sz-oops[data-theme="winter"] .sz-oops-card{background:radial-gradient(120% 80% at 50% 0%,#24466b 0%,#14294a 46%,#0a1526 100%)}
+.sz-oops[data-theme="winter"]{--acc:#A9D6EC}
+.sz-art{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sz-art svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.sz-oops[data-theme="fall"] .sz-art--winter,.sz-oops[data-theme="winter"] .sz-art--fall{display:none}
+.sz-drop{position:absolute;top:-8%;opacity:0;animation:szDrop var(--dur,10s) linear var(--dl,0s) infinite;will-change:transform}
+.sz-drop--snow{border-radius:50%;background:#EAF6FC;box-shadow:0 0 8px rgba(234,246,252,.6)}
+@keyframes szDrop{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}12%{opacity:.85}88%{opacity:.85}
+  100%{transform:translate3d(var(--dx,30px),560px,0) rotate(var(--dr,240deg));opacity:0}}
+.sz-oops-x{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line-2);background:rgba(0,0,0,.22);color:var(--paper);cursor:pointer;
+  transition:transform .4s var(--e3),background-color .3s var(--e),border-color .3s var(--e)}
+.sz-oops-x:hover,.sz-oops-x:focus-visible{background:rgba(0,0,0,.4);border-color:var(--paper);transform:rotate(90deg)}
+.sz-oops-x:active{transform:rotate(90deg) scale(.92)}
+.sz-oops-k{font:600 12px/1 var(--d);letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.sz-oops-t{margin-top:16px;max-width:14ch;font:700 clamp(32px,5vw,48px)/1.02 var(--d);letter-spacing:-.03em;word-spacing:.06em;text-wrap:balance;
+  text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.sz-oops-b{margin-top:14px;font:italic 500 clamp(24px,3vw,32px)/1.2 var(--p);color:var(--acc)}
+.sz-oops-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.sz-oops-cta [hidden]{display:none}
+
+/* the homepage strip: the next season still taking requests */
+.sz-strip{position:relative;z-index:2;padding-top:clamp(18px,3vh,30px)}
+.sz-strip-in{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;max-width:1000px;margin-inline:auto;padding:15px 16px 15px 22px;
+  border-radius:999px;background:linear-gradient(100deg,rgba(163,18,44,.22),rgba(36,70,107,.22)),var(--panel);border:1px solid var(--line-2);
+  color:var(--paper);text-decoration:none;box-shadow:0 30px 60px -40px rgba(0,0,0,.6);
+  transition:transform .5s var(--e3),border-color .3s var(--e),background-color .3s var(--e)}
+.sz-strip-in:hover,.sz-strip-in:focus-visible{transform:translateY(-2px);border-color:var(--acc)}
+.sz-strip-in:active{transform:translateY(0) scale(.99)}
+.sz-strip-dot{position:relative;flex:none;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.sz-strip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--acc);animation:szPulse 2.2s var(--e) infinite}
+.sz-strip-k{font:700 17px/1.2 var(--d);letter-spacing:-.01em}
+.sz-strip-w{font:600 15px/1.2 var(--d);color:var(--acc)}
+.sz-strip-n{font:italic 500 15.5px/1.3 var(--p);color:var(--paper-2)}
+.sz-strip-go{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:10px 16px;border-radius:999px;background:var(--paper);color:var(--ink);
+  font:600 14px/1 var(--d);transition:background-color .3s var(--e)}
+.sz-strip-go svg{width:16px;height:16px}
+.sz-strip-in:hover .sz-strip-go,.sz-strip-in:focus-visible .sz-strip-go{background:var(--acc)}
+@media(max-width:700px){
+  .sz-strip-in{border-radius:var(--r-lg);padding:16px 16px 16px 18px}
+  .sz-strip-n{flex-basis:100%}
+  .sz-strip-go{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .sz-drop{display:none}
+  .sz-oops-card,.sz-oops-scrim{transition:none}
+  .sz-strip-dot::after{animation:none}
+}

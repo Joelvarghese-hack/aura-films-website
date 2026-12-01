@@ -34,6 +34,7 @@
   if(window.Lenis&&!reduce){
     root.classList.add('aura-glide');
     lenis=new window.Lenis({lerp:.085,wheelMultiplier:.95,smoothWheel:true,syncTouch:false});
+    window.auraLenis=lenis;                     /* page dialogs pause it while they are open */
     if(useG){ lenis.on('scroll',ST.update); G.ticker.add(function(t){ lenis.raf(t*1000); }); G.ticker.lagSmoothing(0); }
     else (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
   }
