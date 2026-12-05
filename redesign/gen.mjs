@@ -428,12 +428,12 @@ const SZ_NEXT=[
  {title:'Snow Minis',when:'Sat Jan 23 & Sun Jan 24',note:'Snow on the ground, 16 winters of 16',href:'/seasonal#winter',last:'2027-01-24'}];
 const szStrip=()=>{const n=SZ_NEXT.find(x=>x.last>SZ_TODAY),e=v=>(v||'').replace(/&/g,'&amp;');
 return `<aside class="sz-strip" id="szStrip" aria-label="Seasonal mini sessions"${n?'':' hidden'}><div class="container">
-<a class="sz-strip-in" href="${n?n.href:'/seasonal'}"><i class="sz-strip-dot" aria-hidden="true"></i><span class="sz-strip-k">${e(n&&n.title)}</span><span class="sz-strip-w">${e(n&&n.when)}</span><span class="sz-strip-n">${e(n&&n.note)}</span><span class="sz-strip-go">See the times ${arrow}</span></a>
+<a class="sz-strip-in" href="/seasonal#book"><i class="sz-strip-dot" aria-hidden="true"></i><span class="sz-strip-k">${e(n&&n.title)}</span><span class="sz-strip-n">${e(n&&n.note)}</span><span class="sz-strip-go">Book now ${arrow}</span></a>
 </div></aside>
 <script>(function(){var el=document.getElementById('szStrip');if(!el)return;var L=${JSON.stringify(SZ_NEXT)};
 var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date()),n=L.filter(function(x){return x.last>t;})[0];
 if(!n){el.hidden=true;return;}var q=function(c){return el.querySelector(c);};
-q('.sz-strip-k').textContent=n.title;q('.sz-strip-w').textContent=n.when;q('.sz-strip-n').textContent=n.note;q('a').setAttribute('href',n.href);el.hidden=false;})();</script>`;};
+q('.sz-strip-k').textContent=n.title;q('.sz-strip-n').textContent=n.note;el.hidden=false;})();</script>`;};
 
 const STEPS=[['Reach out','Tell us the date, where it is and what you most want to remember.'],['The shoot','A relaxed session, somewhere that means something to you. It’s your time, so it moves at your pace.'],['Your gallery','Every photo edited by hand and delivered in 10 to 21 days.']];
 const TEASE=[['Portraits','Thirty minutes or a full session, in one outfit or several.',85,'pk-portraits'],['Family &amp; Maternity','Newborns, bumps and growing families.',179,'pk-family'],['Events &amp; Showers','Two hours to six, across Ontario.',399,'pk-events'],['Weddings','From a three-hour micro-wedding to a full documentary day.',1195,'pk-weddings'],['Architecture','Interiors and exteriors, by the half or full day.',750,'pk-architecture']];
