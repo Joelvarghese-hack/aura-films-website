@@ -410,7 +410,9 @@
       fetch('https://api.web3forms.com/submit',{method:'POST',body:new FormData(cf),headers:{Accept:'application/json'}})
         .then(function(r){ return r.json(); })
         .then(function(j){
-          if(j.success){ cf.classList.add('sent'); document.getElementById('cformThanks').classList.add('show'); }
+          if(j.success){ cf.classList.add('sent'); document.getElementById('cformThanks').classList.add('show');
+            /* a sent request is the lead the ads are judged on (only with analytics consent) */
+            if(window.__auraGA&&window.gtag) gtag('event','generate_lead',{form_type:document.getElementById('sz-session')?'seasonal_mini':'enquiry'}); }
           else { btn.classList.remove('loading'); btn.innerHTML=label; alert('Your message could not be sent. Please try again, or email itsaurafilms@gmail.com.'); }
         })
         .catch(function(){ btn.classList.remove('loading'); btn.innerHTML=label; alert('Your message could not be sent. Please check your connection, or email itsaurafilms@gmail.com.'); });
@@ -475,6 +477,7 @@
         .then(function(j){
           if(!j.success) return fail('That didn’t go through. Please try again, or email itsaurafilms@gmail.com.');
           save('done'); form.hidden=true; done.hidden=false; done.focus({preventScroll:true});
+          if(window.__auraGA&&window.gtag) gtag('event','sign_up',{method:'10% offer'});
           if(useG) G.fromTo(done,{y:16,opacity:0},{y:0,opacity:1,duration:TOK.dur.slow,ease:TOK.ease.out});
         })
         .catch(function(){ fail('You seem to be offline. Please try again in a moment.'); });

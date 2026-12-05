@@ -149,7 +149,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 var h=a.getAttribute('href')||'',t=(a.textContent||'').trim();
 if(h.indexOf('tel:')===0)gtag('event','call_click');
 else if(h.indexOf('mailto:')===0)gtag('event','email_click');
-else if(/calendly/.test(h)||/book a date/i.test(t))gtag('event','booking_intent',{link_text:t.slice(0,40)});
+else if(/calendly/.test(h)||/book a date|book now/i.test(t))gtag('event','booking_intent',{link_text:t.slice(0,40)});
 else if(/instagram\\.com/.test(h))gtag('event','instagram_click');},true);<\/script>`;
 
 const head=(title,desc,path='')=>`<!DOCTYPE html><html lang="en"><head>
