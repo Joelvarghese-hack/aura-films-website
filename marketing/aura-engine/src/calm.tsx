@@ -8,7 +8,8 @@ export const XFADE = 22; // crossfade: one beat (0.75 s)
 const M = 72;
 const ease = Easing.bezier(0.22, 1, 0.36, 1); // soft spring-like ease-out
 
-export type Shot = { src: string; pos?: string; kicker?: string; line: string; accent?: string };
+/* stack: three landscape frames shown one above the other, each easing in a beat apart */
+export type Shot = { src: string; pos?: string; kicker?: string; line: string; accent?: string; stack?: string[] };
 
 const Rise: React.FC<{ at: number; out: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ at, out, children, style }) => {
   const f = useCurrentFrame();
@@ -26,7 +27,20 @@ const PhotoScene: React.FC<{ shot: Shot; index: number; last: boolean }> = ({ sh
   const textOut = last ? SCENE + XFADE : SCENE - 12;
   return (
     <AbsoluteFill style={{ opacity: fadeIn }}>
-      <Img src={img(shot.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: shot.pos ?? "50% 40%", transform: `scale(${scale}) translateX(${drift}px)` }} />
+      {shot.stack ? (
+        <AbsoluteFill style={{ background: C.ink }}>
+          {shot.stack.map((s, k) => {
+            const a = interpolate(f, [8 + k * 16, 8 + k * 16 + 26], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+            return (
+              <div key={s} style={{ position: "absolute", left: 0, right: 0, top: 90 + k * 370, height: 350, overflow: "hidden", opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
+                <Img src={img(s)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(f, [0, len], [1.02, 1.07])})` }} />
+              </div>
+            );
+          })}
+        </AbsoluteFill>
+      ) : (
+        <Img src={img(shot.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: shot.pos ?? "50% 40%", transform: `scale(${scale}) translateX(${drift}px)` }} />
+      )}
       <AbsoluteFill style={{ background: C.orange, mixBlendMode: "multiply", opacity: 0.08 }} />
       <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(27,18,11,0.82) 0%, rgba(27,18,11,0.55) 26%, rgba(27,18,11,0) 52%)" }} />
       <div style={{ position: "absolute", left: M, right: 170, bottom: 470 }}>
@@ -73,9 +87,9 @@ const EndCard: React.FC<{ title: string; cta: string }> = ({ title, cta }) => {
 
 export const calmFrames = (shots: Shot[]) => (shots.length + 1) * SCENE;
 
-export const CalmReel: React.FC<{ shots: Shot[]; audio: string; endTitle: string; endCta: string }> = ({ shots, audio, endTitle, endCta }) => (
+export const CalmReel: React.FC<{ shots: Shot[]; audio: string; endTitle: string; endCta: string; fadeOut?: boolean }> = ({ shots, audio, endTitle, endCta, fadeOut }) => (
   <AbsoluteFill style={{ background: C.ink }}>
-    <Html5Audio src={staticFile(audio)} />
+    <Html5Audio src={staticFile(audio)} volume={fadeOut ? (fr) => interpolate(fr, [calmFrames(shots) - 45, calmFrames(shots) - 2], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1} />
     {shots.map((s, i) => (
       <Sequence key={s.src + i} from={i * SCENE} durationInFrames={SCENE + XFADE}>
         <PhotoScene shot={s} index={i} last={false} />
