@@ -2,6 +2,7 @@ import { Composition, Still } from "remotion";
 import { FALL_FRAMES, FallMinisReel } from "./FallMinisReel";
 import { FELT_FRAMES, FeltReel } from "./FeltReel";
 import { WINTER_FRAMES, WinterReel } from "./WinterReel";
+import { CHRISTMAS_OFFER, GLIMPSE_FRAMES, Glimpse, HOLIDAY_OFFER, PHOTOG_FRAMES, SEE_FRAMES, SNOW_OFFER, SeeWork, SoPhotographer } from "./Trend";
 import { CHRISTMAS_FRAMES, ChristmasReel, HOLIDAY_FRAMES, HolidayReel } from "./HolidayReels";
 import { PosterEscape, PosterFallCard, PosterFallHero, PosterFelt, PosterParty } from "./Posters";
 
@@ -13,6 +14,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="FeltReel" component={FeltReel} durationInFrames={FELT_FRAMES} fps={30} {...S} />
     <Composition id="HolidayReel" component={HolidayReel} durationInFrames={HOLIDAY_FRAMES} fps={30} {...S} />
     <Composition id="ChristmasReel" component={ChristmasReel} durationInFrames={CHRISTMAS_FRAMES} fps={30} {...S} />
+    <Composition id="SeeWorkChristmas" component={() => <SeeWork o={CHRISTMAS_OFFER} />} durationInFrames={SEE_FRAMES} fps={30} {...S} />
+    <Composition id="PhotographerHoliday" component={() => <SoPhotographer o={HOLIDAY_OFFER} />} durationInFrames={PHOTOG_FRAMES} fps={30} {...S} />
+    <Composition id="GlimpseSnow" component={() => <Glimpse o={SNOW_OFFER} />} durationInFrames={GLIMPSE_FRAMES} fps={30} {...S} />
     <Composition id="WinterReel" component={WinterReel} durationInFrames={WINTER_FRAMES} fps={30} {...S} />
     <Still id="P1-FallHero" component={PosterFallHero} {...S} />
     <Still id="P2-FallCard" component={PosterFallCard} {...S} />
