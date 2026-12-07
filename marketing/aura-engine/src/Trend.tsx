@@ -134,3 +134,4 @@ export const SoPhotographer: React.FC<{ o: Offer }> = ({ o }) => {
 export const HOLIDAY_OFFER: Offer = { title: "Holiday", em: "Minis.", line: "Photos back before Christmas. Ask us what you have in mind.", cta: "Details at itsaurafilms.com →" };
 export const CHRISTMAS_OFFER: Offer = { title: "Christmas", em: "Minis.", line: "Photos back before Christmas. Ask us what you have in mind.", cta: "Details at itsaurafilms.com →" };
 export const SNOW_OFFER: Offer = { title: "Snow", em: "Minis.", line: "Kingston, this January. Tell us what you have in mind.", cta: "Details at itsaurafilms.com →" };
+export const SERVICES_OFFER: Offer = { title: "Aura", em: "Films.", line: "Weddings, engagements, portraits and families. Based in Kingston. Ask us where you are.", cta: "See the work at itsaurafilms.com →" };
