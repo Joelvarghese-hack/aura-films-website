@@ -2,6 +2,7 @@ import { Composition, Still } from "remotion";
 import { FALL_FRAMES, FallMinisReel } from "./FallMinisReel";
 import { FELT_FRAMES, FeltReel } from "./FeltReel";
 import { WINTER_FRAMES, WinterReel } from "./WinterReel";
+import { CHRISTMAS_FRAMES, ChristmasReel, HOLIDAY_FRAMES, HolidayReel } from "./HolidayReels";
 import { PosterEscape, PosterFallCard, PosterFallHero, PosterFelt, PosterParty } from "./Posters";
 
 const S = { width: 1080, height: 1920 };
@@ -10,6 +11,8 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="FallMinisReel" component={FallMinisReel} durationInFrames={FALL_FRAMES} fps={30} {...S} />
     <Composition id="FeltReel" component={FeltReel} durationInFrames={FELT_FRAMES} fps={30} {...S} />
+    <Composition id="HolidayReel" component={HolidayReel} durationInFrames={HOLIDAY_FRAMES} fps={30} {...S} />
+    <Composition id="ChristmasReel" component={ChristmasReel} durationInFrames={CHRISTMAS_FRAMES} fps={30} {...S} />
     <Composition id="WinterReel" component={WinterReel} durationInFrames={WINTER_FRAMES} fps={30} {...S} />
     <Still id="P1-FallHero" component={PosterFallHero} {...S} />
     <Still id="P2-FallCard" component={PosterFallCard} {...S} />
