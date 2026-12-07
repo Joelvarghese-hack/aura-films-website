@@ -403,7 +403,7 @@ ${bento(c,i%2===1)}
    season's days have passed, the season shows a "see you next year" note instead of its button. The build
    sets that state and the page scripts keep it current between builds, so nothing waits on a deploy.
    Clients name their own time. A day that is fully booked is listed under "full" in /slots.json. */
-const MINI={mins:20,photos:12,people:4};
+const MINI={mins:30,photos:20,people:4};
 const SZ_PRICE={fall:85,holiday:100,snow:100};
 const SZ_DAYS=[
  {key:'Fall Minis, Sat Nov 7',set:'fall',day:'Sat',date:'Nov 7',iso:'2026-11-07',sunset:'4:47 pm'},
@@ -640,7 +640,7 @@ const szChart=`<figure class="sz-chart reveal" aria-labelledby="szChartCap">
 <figcaption id="szChartCap"><b>How often Kingston has snow on the ground, week by week.</b> Share of days with at least 1&nbsp;cm, from Environment and Climate Change Canada's daily records for the Kingston Climate station, sixteen winters from 2009 to 2026. In a typical year, the first day with snow on the ground has come around <b>November 21</b>.</figcaption>
 </figure>`;
 const SZ_FAQ=[
- {q:'How much is a mini session?', a:'$85 for the fall dates and $100 for the holiday and snow dates. Either way you get twenty minutes, twelve photographs edited by hand and up to four people. If you love more of the gallery, ten more edited photographs are $75.'},
+ {q:'How much is a mini session?', a:'$85 for the fall dates and $100 for the holiday and snow dates. Either way you get thirty minutes, twenty photographs edited by hand and up to four people. If you love more of the gallery, ten more edited photographs are $75.'},
  {q:'How do I book a slot?', a:'Pick a date in the form below and tell us the time that suits you. The hour before sunset gives the softest light, but it is your call. We confirm by email within a day, with the payment details. Your time is held once it is paid, first come, first served.'},
  {q:'Where are the sessions?', a:'In and around Kingston. If there’s a place that means something to you, tell us when you book and we’ll talk it through. Either way, you’ll have the exact spot and parking details before your session.'},
  {q:'Will there be snow?', a:'For the January dates, almost certainly. In all sixteen winters with records since 2009, Kingston had snow on the ground every day of that week. For the December dates, it is closer to a coin toss, which is why those are holiday sessions first and snow sessions only if the weather obliges.'},
@@ -652,8 +652,8 @@ const SZ_FAQ=[
 /* ── a closed season says so kindly: fall leaves, acorns and pumpkins, or snow, pine and baubles ── */
 const szWinterOpen=()=>szSetOpen('holiday')||szSetOpen('snow');
 const SZ_DESC=szSetOpen('fall')
- ?'Fall, holiday and snow mini sessions in Kingston, Ontario: 20 minutes and 12 edited photos for up to 4 people. Nov 7–8, Dec 12–13 and Jan 23–24.'
- :'Holiday minis Dec 12–13 and snow minis Jan 23–24 in Kingston, Ontario: 20 minutes, 12 edited photos, up to 4 people. Fall minis return in 2027.';
+ ?'Fall, holiday and snow mini sessions in Kingston, Ontario: 30 minutes and 20 edited photos for up to 4 people. Nov 7–8, Dec 12–13 and Jan 23–24.'
+ :'Holiday minis Dec 12–13 and snow minis Jan 23–24 in Kingston, Ontario: 30 minutes, 20 edited photos, up to 4 people. Fall minis return in 2027.';
 const szJump=()=>{const fo=szSetOpen('fall'),wo=szWinterOpen();
  const chip=(id,label,dates,open,set)=>open?`<a href="#${id}"><span>${label}</span><b>${dates}</b></a>`:`<a href="#${id}" class="is-closed" data-oops="${set}"><span>${label}</span><b>${SZ_SEASON[set].chip}</b></a>`;
  const f=chip('fall','Fall','Nov 7 &amp; 8',fo,'fall'),w=chip('winter','Winter',szSetOpen('holiday')?'Dec 12 &amp; 13 · Jan 23 &amp; 24':'Jan 23 &amp; 24',wo,'snow');
@@ -732,8 +732,8 @@ const seasonal=head('Seasonal Mini Sessions in Kingston, ON · Aura Films',SZ_DE
 <main id="main" class="lp sz" data-c="${T('_DSC1655.jpg')}">
 <header class="lp-top"><div class="container">
 <div class="kicker reveal">Seasonal mini sessions · Kingston, Ontario</div>
-<h1 class="h-display reveal">Twenty minutes, <em>made for the season.</em></h1>
-<p class="lp-lede reveal">A handful of set days a year, timed to the light and the weather Kingston actually gets. Twenty minutes and twelve photographs edited by hand: $${SZ_PRICE.fall} in the fall, $${SZ_PRICE.snow} in winter.</p>
+<h1 class="h-display reveal">Thirty minutes, <em>made for the season.</em></h1>
+<p class="lp-lede reveal">A handful of set days a year, timed to the light and the weather Kingston actually gets. Thirty minutes and twenty photographs edited by hand: $${SZ_PRICE.fall} in the fall, $${SZ_PRICE.snow} in winter.</p>
 <nav class="sz-jump reveal" aria-label="Seasons on this page"><a href="#fall"><span>Fall</span><b>Nov 7 &amp; 8</b></a><a href="#winter"><span>Winter</span><b>Dec 12 &amp; 13 · Jan 23 &amp; 24</b></a><a href="#book"><span>Booking</span><b>Request a slot</b></a></nav>
 </div></header>
 <div class="container"><div class="sz-trio reveal">
@@ -747,7 +747,7 @@ ${szWinterOpen()&&!szSetOpen('fall')?szWinterSec()+'\n\n'+szFallSec():szFallSec(
 
 <section class="sec sz-how" data-c="22,18,16"><div class="container">
 <h2 class="h-xl reveal">How a mini <em>works.</em></h2>
-<ol class="steps steps--4">${[['Request','Choose a date below and tell us the time that suits you. First come, first served.'],['Confirm','We reply within a day with payment details. Paid means the slot is yours.'],['Shoot','Twenty relaxed minutes with your people, at your pace.'],['Gallery','Twelve photographs, each edited by hand, in your online gallery within ten days.']].map(([t,d],i)=>`<li class="step reveal"><span class="step-n">0${i+1}</span><h3 class="h-md">${t}</h3><p>${d}</p></li>`).join('')}</ol>
+<ol class="steps steps--4">${[['Request','Choose a date below and tell us the time that suits you. First come, first served.'],['Confirm','We reply within a day with payment details. Paid means the slot is yours.'],['Shoot','Thirty relaxed minutes with your people, at your pace.'],['Gallery','Twenty photographs, each edited by hand, in your online gallery within ten days.']].map(([t,d],i)=>`<li class="step reveal"><span class="step-n">0${i+1}</span><h3 class="h-md">${t}</h3><p>${d}</p></li>`).join('')}</ol>
 </div></section>
 
 <div class="container lp-body sz-faq">
@@ -1259,7 +1259,7 @@ await writeFile('../llms.txt', [
 '- [Family and maternity](' + SITE + 'investment#pk-family): from $179. Newborns, bumps and growing families, at home or on location.',
 '- [Events and showers](' + SITE + 'investment#pk-events): from $399. Two to six hours; the top tier includes a second photographer.',
 '- [Weddings](' + SITE + 'investment#pk-weddings): from $1,195. Micro-weddings to full documentary days; the two upper tiers include a second photographer.',
-'- [Seasonal mini sessions](' + SITE + 'seasonal): 20 minutes, 12 edited photos, up to 4 people. ' + ([szSetOpen('fall')&&'Fall $85 (Nov 7-8 2026)',szSetOpen('holiday')&&'Holiday $100 (Dec 12-13 2026)',szSetOpen('snow')&&'Snow $100 (Jan 23-24 2027)'].filter(Boolean).join('; ')||'New dates are posted on the page') + (szSetOpen('fall')?'':'. Fall minis ($85) return in fall 2027') + '.',
+'- [Seasonal mini sessions](' + SITE + 'seasonal): 30 minutes, 20 edited photos, up to 4 people. ' + ([szSetOpen('fall')&&'Fall $85 (Nov 7-8 2026)',szSetOpen('holiday')&&'Holiday $100 (Dec 12-13 2026)',szSetOpen('snow')&&'Snow $100 (Jan 23-24 2027)'].filter(Boolean).join('; ')||'New dates are posted on the page') + (szSetOpen('fall')?'':'. Fall minis ($85) return in fall 2027') + '.',
 '- [Architecture](' + SITE + 'investment#pk-architecture): from $750. Interiors and exteriors, half or full day, with a usage licence.',
 '',
 '## Pages',
