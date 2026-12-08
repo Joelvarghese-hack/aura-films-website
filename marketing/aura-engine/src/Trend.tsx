@@ -32,7 +32,7 @@ const Quote: React.FC<{ text: string; from: number; to: number; top: number; siz
 };
 
 /* closing card: the offer, no prices, no counts, just the hook and where to go */
-export type Offer = { title: string; em: string; line: string; cta: string };
+export type Offer = { title: string; em: string; line: string; cta: string; social?: string };
 const EndCard: React.FC<{ o: Offer }> = ({ o }) => {
   const f = useCurrentFrame();
   const a = (d: number) => interpolate(f, [d, d + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
@@ -46,7 +46,7 @@ const EndCard: React.FC<{ o: Offer }> = ({ o }) => {
         </div>
         <div style={{ marginTop: 34, opacity: a(22), fontFamily: F.body, fontWeight: 500, fontSize: 44, lineHeight: 1.35, color: C.ink }}>{o.line}</div>
         <div style={{ marginTop: 56, opacity: a(32), fontFamily: F.body, fontWeight: 700, fontSize: 44, color: C.ink }}>{o.cta}</div>
-        <div style={{ marginTop: 14, opacity: a(38), fontFamily: F.body, fontWeight: 500, fontSize: 32, color: C.muted }}>@aura.filmsca · itsaurafilms.com</div>
+        <div style={{ marginTop: 14, opacity: a(38), fontFamily: F.body, fontWeight: 500, fontSize: 32, color: C.muted }}>{o.social ?? "@aura.filmsca · itsaurafilms.com"}</div>
       </div>
     </AbsoluteFill>
   );
@@ -78,7 +78,7 @@ export const SeeWork: React.FC<{ o: Offer }> = ({ o }) => {
       <Albin />
       <Quote text="“Can I see some of your work?”" from={4} to={start + 4} top={150} dark />
       {GRID.map((s, i) => <Card key={s} src={s} at={start + i * STEP} x={CELLS[i][0]} y={CELLS[i][1]} w={280} h={400} />)}
-      <Quote text="Yes. (Tap any)" from={start + GRID.length * STEP - 6} to={gridEnd} top={980} size={64} pill />
+      <Quote text="Yes." from={start + GRID.length * STEP - 6} to={gridEnd} top={150} dark />
       <Sequence from={gridEnd}><EndCard o={o} /></Sequence>
       <Grain />
     </AbsoluteFill>
@@ -89,24 +89,25 @@ export const SeeWork: React.FC<{ o: Offer }> = ({ o }) => {
 const WORDS = ["a", "glimpse", "of", "our", "work"];
 const STACK = ["w-_dsc8307.jpg", "w-wed-8.jpg", "w-por-13.jpg", "w-_dsc1460.jpg", "w-por-snow-2.jpg", "w-_dsc2163.jpg", "w-_dsc8034.jpg", "w-por-5.jpg", "w-wed-7.jpg", "w-img_3431.jpg"];
 const SPOTS = [[140, 300, -4], [460, 520, 3], [120, 860, 2], [480, 1060, -3], [260, 420, 1], [520, 240, -2], [100, 1220, -2], [430, 760, 4], [250, 1000, -1], [290, 560, 0]];
-export const GLIMPSE_FRAMES = 75 + STACK.length * STEP + 50 + 120;
-export const Glimpse: React.FC<{ o: Offer }> = ({ o }) => {
+export const glimpseFrames = (n: number) => 75 + n * STEP + 50 + 120;
+export const GLIMPSE_FRAMES = glimpseFrames(STACK.length);
+export const Glimpse: React.FC<{ o: Offer; words?: string[]; stack?: string[] }> = ({ o, words = WORDS, stack = STACK }) => {
   const f = useCurrentFrame();
-  const start = 75, end = start + STACK.length * STEP + 50;
+  const start = 75, end = start + stack.length * STEP + 50;
   const titleOut = interpolate(f, [start - 6, start + 4], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: C.ink }}>
-      <Music total={GLIMPSE_FRAMES} />
+      <Music total={glimpseFrames(stack.length)} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 760, textAlign: "center", opacity: titleOut }}>
-        {WORDS.map((w, i) => {
+        {words.map((w, i) => {
           const a = pop(f, 6 + i * STEP);
-          const last = i === WORDS.length - 1;
+          const last = i === words.length - 1;
           return (
             <div key={w} style={{ opacity: a, transform: `translateY(${(1 - a) * 20}px)`, lineHeight: 0.92, fontFamily: last ? F.serif : F.display, fontStyle: last ? "italic" : "normal", fontWeight: last ? 500 : 600, fontSize: last ? 150 : 120, letterSpacing: last ? "-0.01em" : "-0.03em", color: last ? C.orange : C.cream }}>{w}</div>
           );
         })}
       </div>
-      {STACK.map((s, i) => <Card key={s} src={s} at={start + i * STEP} x={SPOTS[i][0]} y={SPOTS[i][1]} w={500} h={660} rot={SPOTS[i][2]} />)}
+      {stack.map((s, i) => <Card key={s + i} src={s} at={start + i * STEP} x={SPOTS[i][0]} y={SPOTS[i][1]} w={500} h={660} rot={SPOTS[i][2]} />)}
       <Sequence from={end}><EndCard o={o} /></Sequence>
       <Grain />
     </AbsoluteFill>
@@ -114,16 +115,20 @@ export const Glimpse: React.FC<{ o: Offer }> = ({ o }) => {
 };
 
 /* ── 3. "So you're a photographer?" (Albin, then three signature frames land over him) ── */
-const SIG = [["w-_dsc8231.jpg", 90, 360, 420, 560, -3], ["w-_dsc2521.jpg", 560, 640, 440, 590, 2], ["w-por-snow-1.jpg", 200, 1120, 430, 570, -1]] as const;
-export const PHOTOG_FRAMES = 66 + 3 * 22 + 70 + 120;
+const SIG = [
+  ["w-_dsc8231.jpg", 70, 330, 400, 530, -3], ["w-_dsc2521.jpg", 610, 300, 400, 530, 2], ["w-wed-7.jpg", 330, 560, 420, 560, -1],
+  ["w-baby-18.jpg", 60, 900, 400, 530, 2], ["w-por-9.jpg", 620, 860, 400, 530, -2], ["w-_dsc1655.jpg", 330, 1080, 420, 560, 1],
+  ["w-por-snow-2.jpg", 80, 1360, 380, 500, -2], ["w-wed-6.jpg", 620, 1380, 400, 500, 3], ["w-img_9115.jpg", 340, 1300, 400, 540, 0],
+] as const;
+export const PHOTOG_FRAMES = 66 + SIG.length * 11 + 60 + 120;
 export const SoPhotographer: React.FC<{ o: Offer }> = ({ o }) => {
-  const start = 66, end = start + 3 * 22 + 70;
+  const start = 66, end = start + SIG.length * 11 + 60;
   return (
     <AbsoluteFill style={{ background: C.ink }}>
       <Music total={PHOTOG_FRAMES} />
       <Albin />
       <Quote text="“So you’re a photographer?”" from={4} to={start + 2} top={150} dark />
-      {SIG.map(([s, x, y, w, h, r], i) => <Card key={s} src={s} at={start + i * 22} x={x} y={y} w={w} h={h} rot={r} />)}
+      {SIG.map(([s, x, y, w, h, r], i) => <Card key={s} src={s} at={start + i * 11} x={x} y={y} w={w} h={h} rot={r} />)}
       <Sequence from={end}><EndCard o={o} /></Sequence>
       <Grain />
     </AbsoluteFill>
@@ -135,3 +140,10 @@ export const HOLIDAY_OFFER: Offer = { title: "Holiday", em: "Minis.", line: "Pho
 export const CHRISTMAS_OFFER: Offer = { title: "Christmas", em: "Minis.", line: "Photos back before Christmas. Ask us what you have in mind.", cta: "Details at itsaurafilms.com →" };
 export const SNOW_OFFER: Offer = { title: "Snow", em: "Minis.", line: "Kingston, this January. Tell us what you have in mind.", cta: "Details at itsaurafilms.com →" };
 export const SERVICES_OFFER: Offer = { title: "Aura", em: "Films.", line: "Weddings, engagements, portraits and families. Based in Kingston. Ask us where you are.", cta: "See the work at itsaurafilms.com →" };
+
+/* brand CTA for the three website/social reels: no minis, no prices */
+export const BRAND_OFFER: Offer = { title: "Aura", em: "Films.", line: "Weddings, engagements, portraits and families. Based in Kingston.", cta: "See more at itsaurafilms.com →", social: "Instagram @aura.filmsca · Facebook: Aura Films" };
+/* snow reel: only the snow frames we actually have */
+export const SNOW_WORDS = ["snow", "minis", "this", "January"];
+export const SNOW_STACK = ["c-snow-1.jpg", "c-snow-trio-a.jpg", "c-snow-2.jpg", "c-snow-trio-b.jpg", "c-snow-trio-c.jpg"];
+export const SNOW_DETAILS: Offer = { title: "Snow", em: "Minis.", line: "Kingston, this January. Dates and details on our site.", cta: "See the details at itsaurafilms.com →", social: "Instagram @aura.filmsca · Facebook: Aura Films" };
