@@ -136,7 +136,7 @@ else if(/instagram\.com/.test(h))gtag('event','instagram_click');},true);</scrip
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
 <div><label class="fl" for="sz-name">Your Name</label><input class="fi" id="sz-name" name="name" required autocomplete="name" placeholder="What should we call you?"></div>
 <div><label class="fl" for="sz-email">Email</label><input class="fi" id="sz-email" type="email" name="email" required autocomplete="email" placeholder="you@email.com"></div>
-<div><label class="fl" for="sz-session">Date</label><select class="fi" id="sz-session" name="session" required><option value="">Choose a date</option><optgroup label="Holiday Minis" data-set="holiday"><option value="Holiday Minis, Sat Dec 12" data-set="holiday" data-iso="2026-12-12">Holiday Minis, Sat Dec 12</option><option value="Holiday Minis, Sun Dec 13" data-set="holiday" data-iso="2026-12-13">Holiday Minis, Sun Dec 13</option></optgroup><optgroup label="Snow Minis" data-set="snow"><option value="Snow Minis, Sat Jan 23" data-set="snow" data-iso="2027-01-23">Snow Minis, Sat Jan 23</option><option value="Snow Minis, Sun Jan 24" data-set="snow" data-iso="2027-01-24">Snow Minis, Sun Jan 24</option></optgroup><optgroup label="Fall Minis · done for 2026 · back next fall" data-set="fall" disabled><option value="Fall Minis, Sat Nov 7" data-set="fall" data-iso="2026-11-07" disabled>Fall Minis, Sat Nov 7</option><option value="Fall Minis, Sun Nov 8" data-set="fall" data-iso="2026-11-08" disabled>Fall Minis, Sun Nov 8</option></optgroup></select></div>
+<div><label class="fl" for="sz-session">Date</label><select class="fi" id="sz-session" name="session" required><option value="">Choose a date</option><optgroup label="Holiday Minis" data-set="holiday" style="background:#16120F;color:#EDB57E;font-style:normal;font-weight:600"><option value="Holiday Minis, Sat Dec 12" data-set="holiday" data-iso="2026-12-12" style="background:#16120F;color:#F6F1EA;font-weight:400">Sat, Dec 12</option><option value="Holiday Minis, Sun Dec 13" data-set="holiday" data-iso="2026-12-13" style="background:#16120F;color:#F6F1EA;font-weight:400">Sun, Dec 13</option></optgroup><optgroup label="Snow Minis" data-set="snow" style="background:#16120F;color:#EDB57E;font-style:normal;font-weight:600"><option value="Snow Minis, Sat Jan 23" data-set="snow" data-iso="2027-01-23" style="background:#16120F;color:#F6F1EA;font-weight:400">Sat, Jan 23</option><option value="Snow Minis, Sun Jan 24" data-set="snow" data-iso="2027-01-24" style="background:#16120F;color:#F6F1EA;font-weight:400">Sun, Jan 24</option></optgroup></select></div>
 <div><label class="fl" for="sz-time">Preferred time</label><input class="fi" id="sz-time" name="preferred_time" required placeholder="e.g. 2:30 pm, or any time after lunch"></div>
 <div><label class="fl" for="sz-people">How many people</label><select class="fi" id="sz-people" name="people" required><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></div>
 <div><label class="fl" for="sz-phone">Phone <span class="fl-opt">(optional)</span></label><input class="fi" id="sz-phone" type="tel" name="phone" autocomplete="tel" placeholder="For day-of updates"></div>
@@ -185,11 +185,11 @@ var s=document.getElementById('sz-session');
 function sweep(){
  SZ.days.forEach(function(d){ if(isOpen(d)) return;
   $$('.sz-day[data-iso="'+d.iso+'"]').forEach(function(e){e.classList.add('is-past');});
-  var o=s&&$('option[value="'+d.key+'"]',s); if(o){o.disabled=true; if(s.value===d.key) s.value='';} });
+  var o=s&&$('option[value="'+d.key+'"]',s); if(o){ if(s.value===d.key) s.value=''; var g0=o.parentNode; g0.removeChild(o); if(g0.tagName==='OPTGROUP'&&!g0.children.length) g0.parentNode.removeChild(g0);} });
  Object.keys(SZ.seasons).forEach(function(k){ if(setOpen(k)) return; var S=SZ.seasons[k];
   $$('.sz-card[data-set="'+k+'"]').forEach(function(c){ c.classList.add('is-closed');
    var a=$('a.sz-book',c),b=$('.sz-book--closed',c),p=$('.sz-done',c); if(a)a.hidden=true; if(b)b.hidden=false; if(p)p.hidden=false; });
-  var g=s&&$('optgroup[data-set="'+k+'"]',s); if(g&&!g.disabled){g.disabled=true; g.label+=' · '+S.pill.toLowerCase();} });
+  var g=s&&$('optgroup[data-set="'+k+'"]',s); if(g) g.parentNode.removeChild(g); });
  var fs=$('[data-status="fall"]'); if(fs&&!setOpen('fall')){ fs.classList.add('sz-status--done'); $('span',fs).textContent=SZ.seasons.fall.pill; }
  var ws=$('[data-status="winter"]'),h=setOpen('holiday'),n=setOpen('snow');
  if(ws){ $('span',ws).textContent=h?'Booking now for December and January':n?'Booking now for January':SZ.seasons.snow.pill; if(!h&&!n) ws.classList.add('sz-status--done'); }
@@ -201,7 +201,7 @@ if(s) $$('[data-session]').forEach(function(a){ a.addEventListener('click',funct
 /* 3. fully booked days, from /slots.json */
 function mark(full){ full.forEach(function(iso){ var day=$('.sz-day[data-iso="'+iso+'"]'),lab=day&&$('.sz-left',day);
   if(day){ day.classList.add('is-full'); if(lab&&!day.classList.contains('is-past')){ lab.textContent='Full'; lab.hidden=false; } }
-  var d=SZ.days.filter(function(x){return x.iso===iso;})[0],o=d&&s&&$('option[value="'+d.key+'"]',s); if(o){ o.disabled=true; o.textContent=d.key+' · full'; if(s.value===d.key) s.value=''; } }); }
+  var d=SZ.days.filter(function(x){return x.iso===iso;})[0],o=d&&s&&$('option[value="'+d.key+'"]',s); if(o){ o.disabled=true; o.textContent=d.day+', '+d.date+' · full'; if(s.value===d.key) s.value=''; } }); }
 if(window.fetch) fetch('/slots.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.full&&j.full.length) mark(j.full); }).catch(function(){});
 /* 4. a closed season answers with a kind note instead of a dead end */
 var dlg=document.getElementById('szOops'),opener=null;

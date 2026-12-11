@@ -658,9 +658,9 @@ const szJump=()=>{const fo=szSetOpen('fall'),wo=szWinterOpen();
  const chip=(id,label,dates,open,set)=>open?`<a href="#${id}"><span>${label}</span><b>${dates}</b></a>`:`<a href="#${id}" class="is-closed" data-oops="${set}"><span>${label}</span><b>${SZ_SEASON[set].chip}</b></a>`;
  const f=chip('fall','Fall','Nov 7 &amp; 8',fo,'fall'),w=chip('winter','Winter',szSetOpen('holiday')?'Dec 12 &amp; 13 · Jan 23 &amp; 24':'Jan 23 &amp; 24',wo,'snow');
  return `${szJump()}`;};
-const szSelect=()=>{const order=['holiday','snow','fall'].sort((a,b)=>szSetOpen(b)-szSetOpen(a));
- return `<select class="fi" id="sz-session" name="session" required><option value="">Choose a date</option>${order.map(set=>{const closed=!szSetOpen(set);
-  return `<optgroup label="${SZ_SEASON[set].name}${closed?' · '+SZ_SEASON[set].pill.toLowerCase():''}" data-set="${set}"${closed?' disabled':''}>${SZ_DAYS.filter(d=>d.set===set).map(d=>`<option value="${d.key}" data-set="${d.set}" data-iso="${d.iso}"${szOpen(d)?'':' disabled'}>${d.key}</option>`).join('')}</optgroup>`;}).join('')}</select>`;};
+const szSelect=()=>{const GS='style="background:#16120F;color:#EDB57E;font-style:normal;font-weight:600"',OS='style="background:#16120F;color:#F6F1EA;font-weight:400"';
+ return `<select class="fi" id="sz-session" name="session" required><option value="">Choose a date</option>${['holiday','snow','fall'].filter(szSetOpen).map(set=>
+  `<optgroup label="${SZ_SEASON[set].name}" data-set="${set}" ${GS}>${SZ_DAYS.filter(d=>d.set===set&&szOpen(d)).map(d=>`<option value="${d.key}" data-set="${d.set}" data-iso="${d.iso}" ${OS}>${d.day}, ${d.date}</option>`).join('')}</optgroup>`).join('')}</select>`;};
 const SZ_MAPLE='M0,-48 L7,-30 L21,-37 L17,-14 L39,-21 L31,-4 L45,1 L22,12 L27,26 L6,18 L3,40 L-3,40 L-6,18 L-27,26 L-22,12 L-45,1 L-31,-4 L-39,-21 L-17,-14 L-21,-37 L-7,-30 Z';
 const SZ_OAK='M0,-42 C9,-38 3,-28 13,-24 C23,-20 11,-10 19,-4 C27,2 13,10 17,18 C21,28 6,28 4,38 L-4,38 C-6,28 -21,28 -17,18 C-13,10 -27,2 -19,-4 C-11,-10 -23,-20 -13,-24 C-3,-28 -9,-38 0,-42 Z';
 const szLeaf=(x,y,r,s,c,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="${k==='o'?SZ_OAK:SZ_MAPLE}" fill="${c}"/><path d="M0,${k==='o'?-30:-34} L0,${k==='o'?50:54}" stroke="rgba(60,20,5,.35)" stroke-width="2.4" stroke-linecap="round"/></g>`;
@@ -800,11 +800,11 @@ var s=document.getElementById('sz-session');
 function sweep(){
  SZ.days.forEach(function(d){ if(isOpen(d)) return;
   $$('.sz-day[data-iso="'+d.iso+'"]').forEach(function(e){e.classList.add('is-past');});
-  var o=s&&$('option[value="'+d.key+'"]',s); if(o){o.disabled=true; if(s.value===d.key) s.value='';} });
+  var o=s&&$('option[value="'+d.key+'"]',s); if(o){ if(s.value===d.key) s.value=''; var g0=o.parentNode; g0.removeChild(o); if(g0.tagName==='OPTGROUP'&&!g0.children.length) g0.parentNode.removeChild(g0);} });
  Object.keys(SZ.seasons).forEach(function(k){ if(setOpen(k)) return; var S=SZ.seasons[k];
   $$('.sz-card[data-set="'+k+'"]').forEach(function(c){ c.classList.add('is-closed');
    var a=$('a.sz-book',c),b=$('.sz-book--closed',c),p=$('.sz-done',c); if(a)a.hidden=true; if(b)b.hidden=false; if(p)p.hidden=false; });
-  var g=s&&$('optgroup[data-set="'+k+'"]',s); if(g&&!g.disabled){g.disabled=true; g.label+=' · '+S.pill.toLowerCase();} });
+  var g=s&&$('optgroup[data-set="'+k+'"]',s); if(g) g.parentNode.removeChild(g); });
  var fs=$('[data-status="fall"]'); if(fs&&!setOpen('fall')){ fs.classList.add('sz-status--done'); $('span',fs).textContent=SZ.seasons.fall.pill; }
  var ws=$('[data-status="winter"]'),h=setOpen('holiday'),n=setOpen('snow');
  if(ws){ $('span',ws).textContent=h?'Booking now for December and January':n?'Booking now for January':SZ.seasons.snow.pill; if(!h&&!n) ws.classList.add('sz-status--done'); }
@@ -816,7 +816,7 @@ if(s) $$('[data-session]').forEach(function(a){ a.addEventListener('click',funct
 /* 3. fully booked days, from /slots.json */
 function mark(full){ full.forEach(function(iso){ var day=$('.sz-day[data-iso="'+iso+'"]'),lab=day&&$('.sz-left',day);
   if(day){ day.classList.add('is-full'); if(lab&&!day.classList.contains('is-past')){ lab.textContent='Full'; lab.hidden=false; } }
-  var d=SZ.days.filter(function(x){return x.iso===iso;})[0],o=d&&s&&$('option[value="'+d.key+'"]',s); if(o){ o.disabled=true; o.textContent=d.key+' · full'; if(s.value===d.key) s.value=''; } }); }
+  var d=SZ.days.filter(function(x){return x.iso===iso;})[0],o=d&&s&&$('option[value="'+d.key+'"]',s); if(o){ o.disabled=true; o.textContent=d.day+', '+d.date+' · full'; if(s.value===d.key) s.value=''; } }); }
 if(window.fetch) fetch('/slots.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.full&&j.full.length) mark(j.full); }).catch(function(){});
 /* 4. a closed season answers with a kind note instead of a dead end */
 var dlg=document.getElementById('szOops'),opener=null;
