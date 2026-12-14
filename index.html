@@ -59,10 +59,10 @@ else if(/instagram\.com/.test(h))gtag('event','instagram_click');},true);</scrip
 </header>
 
 <aside class="sz-strip" id="szStrip" aria-label="Seasonal mini sessions"><div class="container">
-<a class="sz-strip-in" href="/seasonal#book"><i class="sz-strip-dot" aria-hidden="true"></i><span class="sz-strip-k">Holiday Minis</span><span class="sz-strip-n">Galleries back before Christmas</span><span class="sz-strip-go">Book now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a class="sz-strip-in" href="/seasonal#book"><i class="sz-strip-dot" aria-hidden="true"></i><span class="sz-strip-k">Holiday Minis</span><span class="sz-strip-n">Any day this December, you pick</span><span class="sz-strip-go">Book now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </div></aside>
-<script>(function(){var el=document.getElementById('szStrip');if(!el)return;var L=[{"title":"Fall Minis","when":"Sat Nov 7 & Sun Nov 8","note":"The last golden weekend of the year","href":"/seasonal#fall","last":"2026-11-08"},{"title":"Holiday Minis","when":"Sat Dec 12 & Sun Dec 13","note":"Galleries back before Christmas","href":"/seasonal#winter","last":"2026-12-13"},{"title":"Snow Minis","when":"Sat Jan 23 & Sun Jan 24","note":"Snow on the ground, 16 winters of 16","href":"/seasonal#winter","last":"2027-01-24"}];
-var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date()),n=L.filter(function(x){return x.last>t;})[0];
+<script>(function(){var el=document.getElementById('szStrip');if(!el)return;var L=[{"title":"Fall Minis","when":"Sat Nov 7 & Sun Nov 8","note":"The last golden weekend of the year","href":"/seasonal#fall","last":"2026-11-08"},{"title":"Holiday Minis","when":"This December","note":"Any day this December, you pick","href":"/seasonal#winter","last":"2026-12-31","thru":true},{"title":"Snow Minis","when":"Sat Jan 23 & Sun Jan 24","note":"Snow on the ground, 16 winters of 16","href":"/seasonal#winter","last":"2027-01-24"}];
+var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date()),n=L.filter(function(x){return x.thru?x.last>=t:x.last>t;})[0];
 if(!n){el.hidden=true;return;}var q=function(c){return el.querySelector(c);};
 q('.sz-strip-k').textContent=n.title;q('.sz-strip-n').textContent=n.note;el.hidden=false;})();</script>
 <section class="mani" data-c="22,18,16"><div class="container">

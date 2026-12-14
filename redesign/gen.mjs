@@ -408,8 +408,8 @@ const SZ_PRICE={fall:85,holiday:100,snow:100};
 const SZ_DAYS=[
  {key:'Fall Minis, Sat Nov 7',set:'fall',day:'Sat',date:'Nov 7',iso:'2026-11-07',sunset:'4:47 pm'},
  {key:'Fall Minis, Sun Nov 8',set:'fall',day:'Sun',date:'Nov 8',iso:'2026-11-08',sunset:'4:46 pm'},
- {key:'Holiday Minis, Sat Dec 12',set:'holiday',day:'Sat',date:'Dec 12',iso:'2026-12-12',sunset:'4:26 pm'},
- {key:'Holiday Minis, Sun Dec 13',set:'holiday',day:'Sun',date:'Dec 13',iso:'2026-12-13',sunset:'4:26 pm'},
+ /* Holiday Minis have no set days: any December day the client picks, open through Dec 31 (thru:true keeps the last day open) */
+ {key:'Holiday Minis, a December day that suits you',set:'holiday',day:'Any day',date:'this December',iso:'2026-12-31',thru:true,label:'A December day that suits you'},
  {key:'Snow Minis, Sat Jan 23',set:'snow',day:'Sat',date:'Jan 23',iso:'2027-01-23',sunset:'5:02 pm'},
  {key:'Snow Minis, Sun Jan 24',set:'snow',day:'Sun',date:'Jan 24',iso:'2027-01-24',sunset:'5:04 pm'},
 ];
@@ -418,20 +418,20 @@ const SZ_SEASON={
  holiday:{name:'Holiday Minis',theme:'winter',section:'winter',oops:'Oops, all holiday slots are done for 2026!',back:'See you next December!',pill:'Done for 2026 · back next December',chip:'Back next December'},
  snow:{name:'Snow Minis',theme:'winter',section:'winter',oops:'Oops, all slots are done for this winter!',back:'See you next winter!',pill:'Done for this winter · back next January',chip:'Back next winter'}};
 const SZ_TODAY=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date());
-const szOpen=d=>d.iso>SZ_TODAY;
+const szOpen=d=>d.thru?d.iso>=SZ_TODAY:d.iso>SZ_TODAY;
 const szSetOpen=set=>SZ_DAYS.some(d=>d.set===set&&szOpen(d));
 
 /* the homepage strip names the next season still taking requests, and hides when there is none */
 const SZ_NEXT=[
  {title:'Fall Minis',when:'Sat Nov 7 & Sun Nov 8',note:'The last golden weekend of the year',href:'/seasonal#fall',last:'2026-11-08'},
- {title:'Holiday Minis',when:'Sat Dec 12 & Sun Dec 13',note:'Galleries back before Christmas',href:'/seasonal#winter',last:'2026-12-13'},
+ {title:'Holiday Minis',when:'This December',note:'Any day this December, you pick',href:'/seasonal#winter',last:'2026-12-31',thru:true},
  {title:'Snow Minis',when:'Sat Jan 23 & Sun Jan 24',note:'Snow on the ground, 16 winters of 16',href:'/seasonal#winter',last:'2027-01-24'}];
-const szStrip=()=>{const n=SZ_NEXT.find(x=>x.last>SZ_TODAY),e=v=>(v||'').replace(/&/g,'&amp;');
+const szStrip=()=>{const n=SZ_NEXT.find(x=>x.thru?x.last>=SZ_TODAY:x.last>SZ_TODAY),e=v=>(v||'').replace(/&/g,'&amp;');
 return `<aside class="sz-strip" id="szStrip" aria-label="Seasonal mini sessions"${n?'':' hidden'}><div class="container">
 <a class="sz-strip-in" href="/seasonal#book"><i class="sz-strip-dot" aria-hidden="true"></i><span class="sz-strip-k">${e(n&&n.title)}</span><span class="sz-strip-n">${e(n&&n.note)}</span><span class="sz-strip-go">Book now ${arrow}</span></a>
 </div></aside>
 <script>(function(){var el=document.getElementById('szStrip');if(!el)return;var L=${JSON.stringify(SZ_NEXT)};
-var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date()),n=L.filter(function(x){return x.last>t;})[0];
+var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date()),n=L.filter(function(x){return x.thru?x.last>=t:x.last>t;})[0];
 if(!n){el.hidden=true;return;}var q=function(c){return el.querySelector(c);};
 q('.sz-strip-k').textContent=n.title;q('.sz-strip-n').textContent=n.note;el.hidden=false;})();</script>`;};
 
@@ -622,45 +622,46 @@ ${contactBlock()}
    Sunset times are from the NOAA algorithm (44.23N 76.49W), so clients can aim for golden hour. */
 /* share of days with at least 1 cm of snow on the ground, in the week that starts on each date */
 const SNOW_WEEKS=[['Nov 7',5],['Nov 14',8],['Nov 21',14],['Nov 28',22],['Dec 5',31],['Dec 12',46],['Dec 19',53],['Dec 26',53],['Jan 2',65],['Jan 9',71],['Jan 16',93],['Jan 23',100],['Jan 30',96],['Feb 6',84],['Feb 13',89],['Feb 20',84]];
-const SZ_MARK={'Nov 7':'Fall','Dec 12':'Holiday','Jan 23':'Snow'};
-const szDay=d=>`<div class="sz-day${szOpen(d)?'':' is-past'}" data-iso="${d.iso}"><p class="sz-day-h"><b>${d.day}</b> ${d.date}<span class="sz-left" hidden></span></p><p class="sz-sun">Sunset ${d.sunset}</p></div>`;
+const SZ_MARK={'Nov 7':'Fall','Dec 5':'Holiday','Dec 12':'','Dec 19':'','Dec 26':'','Jan 23':'Snow'};
+const szDay=d=>d.thru?`<div class="sz-day sz-day--any${szOpen(d)?'':' is-past'}" data-iso="${d.iso}"><p class="sz-day-h"><b>You choose</b> the day<span class="sz-left" hidden></span></p><p class="sz-sun">Weekday or weekend, whatever works for your people.</p></div>`
+ :`<div class="sz-day${szOpen(d)?'':' is-past'}" data-iso="${d.iso}"><p class="sz-day-h"><b>${d.day}</b> ${d.date}<span class="sz-left" hidden></span></p><p class="sz-sun">Sunset ${d.sunset}</p></div>`;
 const szIncl=[`${MINI.mins} minutes, one location`,`${MINI.photos} photographs, edited by hand`,`Up to ${MINI.people} people`,'Online gallery within 10 days'];
 const szCard=(o)=>{const set=o.days[0].set,open=szSetOpen(set),first=o.days.find(szOpen)||o.days[0];
 return `<article class="sz-card reveal${o.cls?' '+o.cls:''}${open?'':' is-closed'}" data-set="${set}">
 <div class="sz-card-top"><p class="sz-badge">${o.badge}</p><h3 class="sz-name">${o.name}</h3><p class="sz-when">${o.when}</p><p class="sz-done"${open?' hidden':''}>${SZ_SEASON[set].pill}</p></div>
 <div class="sz-price"><p class="tier-price"><span>$</span>${SZ_PRICE[set]}</p><p class="tier-note">per session, everything below included</p></div>
 <ul class="tier-list">${szIncl.map(x=>`<li>${tick}<span>${x}</span></li>`).join('')}</ul>
-<div class="sz-days">${o.days.map(szDay).join('')}</div>
+<div class="sz-days"${o.days.length===1?' style="grid-template-columns:1fr"':''}>${o.days.map(szDay).join('')}</div>
 <p class="sz-rain">${o.weather}</p>
 <a class="btn btn-solid sz-book" href="#book" data-session="${first.key}"${open?'':' hidden'}>Request a ${o.short} slot ${arrow}</a>
 <button class="btn sz-book sz-book--closed" type="button" data-oops="${set}"${open?' hidden':''}>${SZ_SEASON[set].pill}</button>
 </article>`;};
 const szChart=`<figure class="sz-chart reveal" aria-labelledby="szChartCap">
-<div class="sz-bars" role="img" aria-label="Chance of at least 1 cm of snow on the ground in Kingston, by week: about 5% in the week of Nov 7, 46% in the week of Dec 12, and 100% in the week of Jan 23.">${SNOW_WEEKS.map(([w,p])=>`<div class="sz-bar${SZ_MARK[w]?' is-on':''}" style="--h:${Math.max(p,3)}%"><span class="sz-pct">${p}%</span><i></i><span class="sz-wk">${w}</span>${SZ_MARK[w]?`<b class="sz-flag">${SZ_MARK[w]}</b>`:''}</div>`).join('')}</div>
+<div class="sz-bars" role="img" aria-label="Chance of at least 1 cm of snow on the ground in Kingston, by week: about 5% in the week of Nov 7, between 31% and 53% through December, and 100% in the week of Jan 23.">${SNOW_WEEKS.map(([w,p])=>`<div class="sz-bar${w in SZ_MARK?' is-on':''}" style="--h:${Math.max(p,3)}%"><span class="sz-pct">${p}%</span><i></i><span class="sz-wk">${w}</span>${SZ_MARK[w]?`<b class="sz-flag">${SZ_MARK[w]}</b>`:''}</div>`).join('')}</div>
 <figcaption id="szChartCap"><b>How often Kingston has snow on the ground, week by week.</b> Share of days with at least 1&nbsp;cm, from Environment and Climate Change Canada's daily records for the Kingston Climate station, sixteen winters from 2009 to 2026. In a typical year, the first day with snow on the ground has come around <b>November 21</b>.</figcaption>
 </figure>`;
 const SZ_FAQ=[
- {q:'How much is a mini session?', a:'$85 for the fall dates and $100 for the holiday and snow dates. Either way you get thirty minutes, twenty photographs edited by hand and up to four people. If you love more of the gallery, ten more edited photographs are $75.'},
- {q:'How do I book a slot?', a:'Pick a date in the form below and tell us the time that suits you. The hour before sunset gives the softest light, but it is your call. We confirm by email within a day, with the payment details. Your time is held once it is paid, first come, first served.'},
+ {q:'How much is a mini session?', a:'$85 for the fall minis and $100 for the holiday and snow minis. Either way you get thirty minutes, twenty photographs edited by hand and up to four people. If you love more of the gallery, ten more edited photographs are $75.'},
+ {q:'How do I book a slot?', a:'Pick a date in the form below and tell us the time that suits you. For Holiday Minis there are no set dates: any day in December works, so tell us the day you would like. The hour before sunset gives the softest light, but it is your call. We confirm by email within a day, with the payment details. Your time is held once it is paid, first come, first served.'},
  {q:'Where are the sessions?', a:'In and around Kingston. If there’s a place that means something to you, tell us when you book and we’ll talk it through. Either way, you’ll have the exact spot and parking details before your session.'},
- {q:'Will there be snow?', a:'For the January dates, almost certainly. In all sixteen winters with records since 2009, Kingston had snow on the ground every day of that week. For the December dates, it is closer to a coin toss, which is why those are holiday sessions first and snow sessions only if the weather obliges.'},
- {q:'What if the weather is bad?', a:'If it rains, or Environment Canada issues a cold or freezing-rain warning for Kingston, we move your session to the weather date at the same time, free. Ordinary cold is not a reason to move: dress for it and we keep the session moving.'},
+ {q:'Will there be snow?', a:'For the January dates, almost certainly. In all sixteen winters with records since 2009, Kingston had snow on the ground every day of that week. In December, it is closer to a coin toss, which is why Holiday Minis are holiday sessions first and snow sessions only if the weather obliges.'},
+ {q:'What if the weather is bad?', a:'If it rains, or Environment Canada issues a cold or freezing-rain warning for Kingston, we move your session to the weather date at the same time, free. For Holiday Minis, we pick another December day together. Ordinary cold is not a reason to move: dress for it and we keep the session moving.'},
  {q:'Can I bring more than four people, or a dog?', a:'Minis are built for up to four people. For a bigger group, book a regular family session. Ask about a dog when you book and we will tell you whether the location suits one.'},
  {q:'What if I cannot make it?', a:'You can hand your session to a friend. Mini sessions are not refundable, because each one holds time on a set day that we cannot resell at short notice.'},
- {q:'When do we get the photos?', a:'Within ten days, in an online gallery. Sessions on December 12 and 13 come back to you before Christmas.'}];
+ {q:'When do we get the photos?', a:'Within ten days, in an online gallery. If you want your holiday photos before Christmas, say so when you book and we will tell you honestly whether your day leaves enough time.'}];
 
 /* ── a closed season says so kindly: fall leaves, acorns and pumpkins, or snow, pine and baubles ── */
 const szWinterOpen=()=>szSetOpen('holiday')||szSetOpen('snow');
 const SZ_DESC=szSetOpen('fall')
- ?'Fall, holiday and snow mini sessions in Kingston, Ontario: 30 minutes and 20 edited photos for up to 4 people. Nov 7–8, Dec 12–13 and Jan 23–24.'
- :'Holiday minis Dec 12–13 and snow minis Jan 23–24 in Kingston, Ontario: 30 minutes, 20 edited photos, up to 4 people. Fall minis return in 2027.';
+ ?'Fall, holiday and snow mini sessions in Kingston, Ontario: 30 minutes and 20 edited photos for up to 4 people. Nov 7–8, any day this December, and Jan 23–24.'
+ :'Holiday minis any day this December and snow minis Jan 23–24 in Kingston, Ontario: 30 minutes, 20 edited photos, up to 4 people. Fall minis return in 2027.';
 const szJump=()=>{const fo=szSetOpen('fall'),wo=szWinterOpen();
  const chip=(id,label,dates,open,set)=>open?`<a href="#${id}"><span>${label}</span><b>${dates}</b></a>`:`<a href="#${id}" class="is-closed" data-oops="${set}"><span>${label}</span><b>${SZ_SEASON[set].chip}</b></a>`;
- const f=chip('fall','Fall','Nov 7 &amp; 8',fo,'fall'),w=chip('winter','Winter',szSetOpen('holiday')?'Dec 12 &amp; 13 · Jan 23 &amp; 24':'Jan 23 &amp; 24',wo,'snow');
+ const f=chip('fall','Fall','Nov 7 &amp; 8',fo,'fall'),w=chip('winter','Winter',szSetOpen('holiday')?'This December · Jan 23 &amp; 24':'Jan 23 &amp; 24',wo,'snow');
  return `${szJump()}`;};
 const szSelect=()=>{const GS='style="background:#16120F;color:#EDB57E;font-style:normal;font-weight:600"',OS='style="background:#16120F;color:#F6F1EA;font-weight:400"';
  return `<select class="fi" id="sz-session" name="session" required><option value="">Choose a date</option>${['holiday','snow','fall'].filter(szSetOpen).map(set=>
-  `<optgroup label="${SZ_SEASON[set].name}" data-set="${set}" ${GS}>${SZ_DAYS.filter(d=>d.set===set&&szOpen(d)).map(d=>`<option value="${d.key}" data-set="${d.set}" data-iso="${d.iso}" ${OS}>${d.day}, ${d.date}</option>`).join('')}</optgroup>`).join('')}</select>`;};
+  `<optgroup label="${SZ_SEASON[set].name}" data-set="${set}" ${GS}>${SZ_DAYS.filter(d=>d.set===set&&szOpen(d)).map(d=>`<option value="${d.key}" data-set="${d.set}" data-iso="${d.iso}"${d.thru?' data-any':''} ${OS}>${d.label||d.day+', '+d.date}</option>`).join('')}</optgroup>`).join('')}</select>`;};
 const SZ_MAPLE='M0,-48 L7,-30 L21,-37 L17,-14 L39,-21 L31,-4 L45,1 L22,12 L27,26 L6,18 L3,40 L-3,40 L-6,18 L-27,26 L-22,12 L-45,1 L-31,-4 L-39,-21 L-17,-14 L-21,-37 L-7,-30 Z';
 const SZ_OAK='M0,-42 C9,-38 3,-28 13,-24 C23,-20 11,-10 19,-4 C27,2 13,10 17,18 C21,28 6,28 4,38 L-4,38 C-6,28 -21,28 -17,18 C-13,10 -27,2 -19,-4 C-11,-10 -23,-20 -13,-24 C-3,-28 -9,-38 0,-42 Z';
 const szLeaf=(x,y,r,s,c,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="${k==='o'?SZ_OAK:SZ_MAPLE}" fill="${c}"/><path d="M0,${k==='o'?-30:-34} L0,${k==='o'?50:54}" stroke="rgba(60,20,5,.35)" stroke-width="2.4" stroke-linecap="round"/></g>`;
@@ -696,7 +697,7 @@ const szOops=`<div class="sz-oops" id="szOops" role="dialog" aria-modal="true" a
 <p class="sz-oops-k" id="szOopsK">Fall Minis</p>
 <h2 class="sz-oops-t" id="szOopsT">Oops, all slots are done for 2026!</h2>
 <p class="sz-oops-b" id="szOopsB">See you in 2027!</p>
-<div class="sz-oops-cta"><a class="btn btn-solid" id="szOopsGo" href="#winter"><span>See the Holiday Minis dates</span> ${arrow}</a><button class="btn btn-ghost" type="button" data-oops-close>Close</button></div>
+<div class="sz-oops-cta"><a class="btn btn-solid" id="szOopsGo" href="#winter"><span>See the Holiday Minis</span> ${arrow}</a><button class="btn btn-ghost" type="button" data-oops-close>Close</button></div>
 </div></div>`;
 const szFallSec=()=>`<section class="sz-season${szSetOpen('fall')?'':' is-closed'}" id="fall" data-season="fall" data-c="${T('_DSC1460.jpg')}"><div class="container">
 <div class="sz-head">
@@ -707,7 +708,7 @@ const szFallSec=()=>`<section class="sz-season${szSetOpen('fall')?'':' is-closed
 </div>
 <div class="sz-pair reveal"><figure><img src="images/_DSC1460.jpg" alt="A woman rides piggyback on her partner in an autumn wood" loading="lazy"></figure><figure><img src="images/_DSC1841.jpg" alt="A couple in pumpkin masks stand in fallen leaves" loading="lazy"></figure></div>
 </div>
-<div class="sz-cards sz-cards--one">${szCard({name:'Last of the Fall',short:'fall',badge:'Fall Minis',when:'Saturday November 7 and Sunday November 8, 2026',days:SZ_DAYS.slice(0,2),weather:'<b>Weather date:</b> Saturday November 14, same time.'})}</div>
+<div class="sz-cards sz-cards--one">${szCard({name:'Last of the Fall',short:'fall',badge:'Fall Minis',when:'Saturday November 7 and Sunday November 8, 2026',days:SZ_DAYS.filter(d=>d.set==='fall'),weather:'<b>Weather date:</b> Saturday November 14, same time.'})}</div>
 </div></section>`;
 const szWinterSec=()=>`<section class="sz-season sz-season--winter${szWinterOpen()?'':' is-closed'}" id="winter" data-season="winter" data-c="24,30,40"><div class="container">
 <div class="sz-head">
@@ -724,8 +725,8 @@ ${szChart}
 <figure><img src="images/por-snow-2.jpg" alt="A woman in a plum sweater looks across a snowy wood, tucking her hair behind her ear" loading="lazy"></figure>
 </div>
 <div class="sz-cards">
-${szCard({name:'Holiday Minis',short:'holiday',badge:'Galleries before Christmas',when:'Saturday December 12 and Sunday December 13, 2026',days:SZ_DAYS.slice(2,4),weather:'<b>Weather date:</b> Saturday December 19, same time; galleries from that day arrive after Christmas. Snow is a bonus on these dates, not a promise.'})}
-${szCard({name:'Snow Minis',short:'snow',badge:'Snow on the ground, 16 winters of 16',when:'Saturday January 23 and Sunday January 24, 2027',days:SZ_DAYS.slice(4,6),weather:'<b>Weather date:</b> Saturday January 30, same time. Dress warm: January here averages −7&nbsp;°C.',cls:'sz-card--snow'})}
+${szCard({name:'Holiday Minis',short:'holiday',badge:'December only',when:'Any day this December. Tell us a day that suits you and we’ll confirm.',days:SZ_DAYS.filter(d=>d.set==='holiday'),weather:'<b>Weather:</b> if the day turns wet or icy, we pick another December day together. Snow is a bonus this month, not a promise. Galleries come back within ten days.',cls:'sz-card--any'})}
+${szCard({name:'Snow Minis',short:'snow',badge:'Snow on the ground, 16 winters of 16',when:'Saturday January 23 and Sunday January 24, 2027',days:SZ_DAYS.filter(d=>d.set==='snow'),weather:'<b>Weather date:</b> Saturday January 30, same time. Dress warm: January here averages −7&nbsp;°C.',cls:'sz-card--snow'})}
 </div>
 </div></section>`;
 const seasonal=head('Seasonal Mini Sessions in Kingston, ON · Aura Films',SZ_DESC,'seasonal')+nav('Seasonal')+`
@@ -733,8 +734,8 @@ const seasonal=head('Seasonal Mini Sessions in Kingston, ON · Aura Films',SZ_DE
 <header class="lp-top"><div class="container">
 <div class="kicker reveal">Seasonal mini sessions · Kingston, Ontario</div>
 <h1 class="h-display reveal">Thirty minutes, <em>made for the season.</em></h1>
-<p class="lp-lede reveal">A handful of set days a year, timed to the light and the weather Kingston actually gets. Thirty minutes and twenty photographs edited by hand: $${SZ_PRICE.fall} in the fall, $${SZ_PRICE.snow} in winter.</p>
-<nav class="sz-jump reveal" aria-label="Seasons on this page"><a href="#fall"><span>Fall</span><b>Nov 7 &amp; 8</b></a><a href="#winter"><span>Winter</span><b>Dec 12 &amp; 13 · Jan 23 &amp; 24</b></a><a href="#book"><span>Booking</span><b>Request a slot</b></a></nav>
+<p class="lp-lede reveal">A few short seasons a year, timed to the light and the weather Kingston actually gets. Thirty minutes and twenty photographs edited by hand: $${SZ_PRICE.fall} in the fall, $${SZ_PRICE.snow} in winter.</p>
+<nav class="sz-jump reveal" aria-label="Seasons on this page"><a href="#fall"><span>Fall</span><b>Nov 7 &amp; 8</b></a><a href="#winter"><span>Winter</span><b>${szSetOpen('holiday')?'This December · Jan 23 &amp; 24':'Jan 23 &amp; 24'}</b></a><a href="#book"><span>Booking</span><b>Request a slot</b></a></nav>
 </div></header>
 <div class="container"><div class="sz-trio reveal">
 <figure><img src="images/_DSC1655.jpg" alt="A couple share a maple leaf among yellow autumn trees" loading="eager"></figure>
@@ -777,7 +778,7 @@ ${szWinterOpen()&&!szSetOpen('fall')?szWinterSec()+'\n\n'+szFallSec():szFallSec(
 <div><label class="fl" for="sz-time">Preferred time</label><input class="fi" id="sz-time" name="preferred_time" required placeholder="e.g. 2:30 pm, or any time after lunch"></div>
 <div><label class="fl" for="sz-people">How many people</label><select class="fi" id="sz-people" name="people" required>${[1,2,3,4].map(n=>`<option value="${n}"${n===2?' selected':''}>${n}</option>`).join('')}</select></div>
 <div><label class="fl" for="sz-phone">Phone <span class="fl-opt">(optional)</span></label><input class="fi" id="sz-phone" type="tel" name="phone" autocomplete="tel" placeholder="For day-of updates"></div>
-<div class="full"><label class="fl" for="sz-msg">Anything we should know? <span class="fl-opt">(optional)</span></label><textarea class="fi" id="sz-msg" name="message" placeholder="Who is coming, a backup time, a dog, anything."></textarea></div>
+<div class="full"><label class="fl" for="sz-msg">Anything we should know? <span class="fl-opt">(optional)</span></label><textarea class="fi" id="sz-msg" name="message" placeholder="Who is coming, a backup time, a dog, anything. For Holiday Minis, the December day you would like."></textarea></div>
 <div class="full consent-row"><label class="consent" for="sz-consent"><input type="checkbox" id="sz-consent" name="privacy_consent" value="I agree" required> <span>I've read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and consent to Aura Films storing the details I've entered so they can respond to my request. <span aria-hidden="true">*</span></span></label></div>
 <div class="full"><button class="btn btn-dark" id="cf-btn" type="submit">Request my slot ${arrow}</button></div>
 </form>
@@ -790,11 +791,11 @@ ${szWinterOpen()&&!szSetOpen('fall')?szWinterSec()+'\n\n'+szFallSec():szFallSec(
 </main>
 ${szOops}
 <script>(function(){
-var SZ=${JSON.stringify({days:SZ_DAYS.map(({key,set,iso})=>({key,set,iso})),seasons:SZ_SEASON})};
+var SZ=${JSON.stringify({days:SZ_DAYS.map(({key,set,iso,thru})=>thru?{key,set,iso,thru}:{key,set,iso}),seasons:SZ_SEASON})};
 var today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(new Date());
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var $=function(q,r){return (r||document).querySelector(q);},$$=function(q,r){return [].slice.call((r||document).querySelectorAll(q));};
-var isOpen=function(d){return d.iso>today;},setOpen=function(k){return SZ.days.some(function(d){return d.set===k&&isOpen(d);});};
+var isOpen=function(d){return d.thru?d.iso>=today:d.iso>today;},setOpen=function(k){return SZ.days.some(function(d){return d.set===k&&isOpen(d);});};
 var s=document.getElementById('sz-session');
 /* 1. anything that has passed since the build closes now */
 function sweep(){
@@ -808,11 +809,15 @@ function sweep(){
  var fs=$('[data-status="fall"]'); if(fs&&!setOpen('fall')){ fs.classList.add('sz-status--done'); $('span',fs).textContent=SZ.seasons.fall.pill; }
  var ws=$('[data-status="winter"]'),h=setOpen('holiday'),n=setOpen('snow');
  if(ws){ $('span',ws).textContent=h?'Booking now for December and January':n?'Booking now for January':SZ.seasons.snow.pill; if(!h&&!n) ws.classList.add('sz-status--done'); }
+ var wj=$('.sz-jump a[href="#winter"] b'); if(wj&&!h&&n) wj.textContent='Jan 23 & 24';
  [['#fall','fall',!setOpen('fall')],['#winter','snow',!h&&!n]].forEach(function(x){ var a=$('.sz-jump a[href="'+x[0]+'"]');
   if(a&&x[2]&&!a.hasAttribute('data-oops')){ a.classList.add('is-closed'); a.setAttribute('data-oops',x[1]); $('b',a).textContent=SZ.seasons[x[1]].chip; } });
 }
-/* 2. a button picks its date in the form */
-if(s) $$('[data-session]').forEach(function(a){ a.addEventListener('click',function(){ var v=a.getAttribute('data-session'),o=$('option[value="'+v+'"]',s); if(o&&!o.disabled) s.value=v; }); });
+/* 2. a button picks its date in the form; Holiday Minis have no set day, so the note asks for one */
+var msg=document.getElementById('sz-msg'),msgL=msg&&$('label[for="sz-msg"]'),msgP=msg&&msg.placeholder,msgH=msgL&&msgL.innerHTML;
+function askDay(){ if(!s||!msg) return; var o=s.options[s.selectedIndex],any=!!(o&&o.hasAttribute('data-any'));
+ msg.placeholder=any?'The day you would like, and a second choice if you have one.':msgP; msgL.innerHTML=any?'Which December day suits you?':msgH; msg.required=any; }
+if(s){ s.addEventListener('change',askDay); $$('[data-session]').forEach(function(a){ a.addEventListener('click',function(){ var v=a.getAttribute('data-session'),o=$('option[value="'+v+'"]',s); if(o&&!o.disabled){ s.value=v; askDay(); } }); }); }
 /* 3. fully booked days, from /slots.json */
 function mark(full){ full.forEach(function(iso){ var day=$('.sz-day[data-iso="'+iso+'"]'),lab=day&&$('.sz-left',day);
   if(day){ day.classList.add('is-full'); if(lab&&!day.classList.contains('is-past')){ lab.textContent='Full'; lab.hidden=false; } }
@@ -823,7 +828,7 @@ var dlg=document.getElementById('szOops'),opener=null;
 function show(k){ var S=SZ.seasons[k]; if(!dlg||!S) return; opener=document.activeElement;
  dlg.setAttribute('data-theme',S.theme); $('#szOopsK').textContent=S.name; $('#szOopsT').textContent=S.oops; $('#szOopsB').textContent=S.back;
  var nx=['holiday','snow','fall'].filter(function(x){return x!==k&&setOpen(x);})[0],go=$('#szOopsGo');
- if(nx&&SZ.seasons[nx].section!==S.section||nx&&k==='holiday'){ go.hidden=false; go.setAttribute('href','#'+SZ.seasons[nx].section); $('span',go).textContent='See the '+SZ.seasons[nx].name+' dates'; } else go.hidden=true;
+ if(nx&&SZ.seasons[nx].section!==S.section||nx&&k==='holiday'){ go.hidden=false; go.setAttribute('href','#'+SZ.seasons[nx].section); $('span',go).textContent='See the '+SZ.seasons[nx].name; } else go.hidden=true;
  dlg.hidden=false; document.documentElement.style.overflow='hidden'; if(window.auraLenis) window.auraLenis.stop();
  requestAnimationFrame(function(){ requestAnimationFrame(function(){ dlg.classList.add('is-open'); }); });
  setTimeout(function(){ var x=$('.sz-oops-x',dlg); if(x) x.focus({preventScroll:true}); },60); }
@@ -1259,7 +1264,7 @@ await writeFile('../llms.txt', [
 '- [Family and maternity](' + SITE + 'investment#pk-family): from $179. Newborns, bumps and growing families, at home or on location.',
 '- [Events and showers](' + SITE + 'investment#pk-events): from $399. Two to six hours; the top tier includes a second photographer.',
 '- [Weddings](' + SITE + 'investment#pk-weddings): from $1,195. Micro-weddings to full documentary days; the two upper tiers include a second photographer.',
-'- [Seasonal mini sessions](' + SITE + 'seasonal): 30 minutes, 20 edited photos, up to 4 people. ' + ([szSetOpen('fall')&&'Fall $85 (Nov 7-8 2026)',szSetOpen('holiday')&&'Holiday $100 (Dec 12-13 2026)',szSetOpen('snow')&&'Snow $100 (Jan 23-24 2027)'].filter(Boolean).join('; ')||'New dates are posted on the page') + (szSetOpen('fall')?'':'. Fall minis ($85) return in fall 2027') + '.',
+'- [Seasonal mini sessions](' + SITE + 'seasonal): 30 minutes, 20 edited photos, up to 4 people. ' + ([szSetOpen('fall')&&'Fall $85 (Nov 7-8 2026)',szSetOpen('holiday')&&'Holiday $100 (any day in December 2026, the client picks the day)',szSetOpen('snow')&&'Snow $100 (Jan 23-24 2027)'].filter(Boolean).join('; ')||'New dates are posted on the page') + (szSetOpen('fall')?'':'. Fall minis ($85) return in fall 2027') + '.',
 '- [Architecture](' + SITE + 'investment#pk-architecture): from $750. Interiors and exteriors, half or full day, with a usage licence.',
 '',
 '## Pages',
