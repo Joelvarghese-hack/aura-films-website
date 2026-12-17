@@ -83,16 +83,19 @@ section[id],header[id]{scroll-margin-top:92px}
 .nav-link:hover{color:var(--paper);background:var(--panel)}
 .nav-link.active{color:var(--paper);background:var(--panel-2)}
 .nav-cta{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:var(--r-sm);background:var(--paper);color:var(--ink);
-  font:600 15px/1 var(--d);transition:background-color .35s var(--e)}
+  font:600 15px/1 var(--d);transition:background-color .35s var(--e),transform .25s var(--e)}
 .nav-cta:hover{background:var(--acc)}
+.nav-cta:active{transform:scale(.97)}
 .burger{display:none;width:46px;height:46px;border-radius:var(--r-sm);border:1px solid var(--line-2);position:relative;margin-left:auto}
 .burger span{position:absolute;left:13px;right:13px;height:1.5px;background:var(--paper);border-radius:2px;transition:transform .45s var(--e3)}
 .burger span:nth-child(1){top:18px}.burger span:nth-child(2){top:26px}
 body.drawer-open .burger span:nth-child(1){transform:translateY(4px) rotate(45deg)}
 body.drawer-open .burger span:nth-child(2){transform:translateY(-4px) rotate(-45deg)}
 .drawer{position:fixed;inset:0;z-index:190;background:rgba(14,11,9,.97);display:flex;flex-direction:column;justify-content:center;gap:4px;
-  padding:110px var(--g) 40px;opacity:0;visibility:hidden;transition:opacity .45s var(--e),visibility .45s}
-.drawer.open{opacity:1;visibility:visible}
+  padding:110px var(--g) 40px;opacity:0;visibility:hidden;
+  transform:scale(.06);transform-origin:var(--ox,calc(100% - 40px)) var(--oy,40px);
+  transition:opacity .4s var(--e),transform .6s var(--e3),visibility 0s .6s}
+.drawer.open{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--e),transform .62s var(--e3),visibility 0s}
 .drawer-link{font:700 clamp(40px,11vw,64px)/1.08 var(--d);letter-spacing:-.03em;color:var(--paper);opacity:0;transform:translateY(22px);
   transition:opacity .55s var(--e),transform .55s var(--e),color .3s}
 .drawer.open .drawer-link{opacity:1;transform:none}
@@ -249,7 +252,14 @@ input[type=date].fi::-webkit-calendar-picker-indicator{filter:invert(.85);opacit
 .consent input[type=checkbox]{width:20px;height:20px;margin-top:3px;flex:0 0 auto;accent-color:var(--acc);cursor:pointer}
 .consent a{color:var(--acc);text-decoration:underline}
 #cf-btn{width:100%;margin-top:4px}
-#cf-btn.loading{opacity:.65;pointer-events:none}
+#cf-btn{position:relative;overflow:hidden;transform-origin:50% 50%;
+  transition:transform .6s cubic-bezier(.34,1.32,.64,1),background-color .35s var(--e),color .35s var(--e),border-color .35s var(--e)}
+#cf-btn.loading{pointer-events:none;transform:scaleY(.085);transition:transform .45s var(--e3),background-color .35s var(--e)}
+#cf-btn .btn-in{transition:opacity .25s var(--e) .12s}
+#cf-btn.loading .btn-in{opacity:0;transition:opacity .12s var(--e)}
+.btn-prog{position:absolute;top:0;bottom:0;left:0;width:42%;background:var(--acc);opacity:0;transform:translateX(-110%);pointer-events:none}
+#cf-btn.loading .btn-prog{opacity:1;animation:btnProg 1.25s var(--e2) .3s infinite}
+@keyframes btnProg{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
 .cform-thanks{display:none;text-align:center;padding:clamp(30px,6vh,60px) 10px}
 .cform-thanks.show{display:block}
 .ct-ico{color:var(--acc);display:flex;justify-content:center;margin-bottom:22px}
@@ -276,6 +286,13 @@ input[type=date].fi::-webkit-calendar-picker-indicator{filter:invert(.85);opacit
 .jump a{font:500 14.5px/1 var(--d);color:var(--paper-2);padding:11px 16px;border-radius:12px;white-space:nowrap;transition:background-color .3s,color .3s}
 .jump a:hover{color:var(--paper);background:var(--panel-2)}
 .jump a.on{background:var(--paper);color:var(--ink)}
+/* one pill glides between the tabs (aura.js); the links sit above it */
+.jump.has-pill{position:relative}
+.jump.has-pill a{position:relative;z-index:1}
+.jump.has-pill a.on,.jump.has-pill a.on:hover{background:transparent;color:var(--ink)}
+.jump-pill{position:absolute;left:0;top:6px;width:100px;height:36px;border-radius:12px;background:var(--paper);
+  transform-origin:0 50%;opacity:0;pointer-events:none;transition:opacity .25s var(--e);will-change:transform}
+.jump-pill.show{opacity:1}
 
 
 /* ─── gallery ─── */
@@ -289,6 +306,21 @@ input[type=date].fi::-webkit-calendar-picker-indicator{filter:invert(.85);opacit
 .gitem img{transition:transform 1.2s var(--e)}
 @media(hover:hover){.gitem:hover img{transform:scale(1.04)}}
 @media(max-width:1000px){.gal-grid{columns:2}}
+
+/* skeleton handoff: a soft shimmer holds a photograph's place (its width/height already
+   reserve the space), then sweeps off as the picture fades in. Added by aura.js only to
+   pictures that have not loaded yet, so a cached or script-less page never sees it. */
+.sk{position:relative}
+.sk::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent 25%,rgba(246,241,234,.10) 50%,transparent 75%);
+  transform:translateX(-100%);animation:skSweep 1.5s var(--e2) infinite}
+.sk img{opacity:0}
+.gitem.sk img{transform:scale(1.03)}
+.sk-done img{opacity:1;transition:opacity .8s var(--e),transform 1.2s var(--e)}
+.gitem.sk-done img{transform:none}
+.sk-done::after{animation:skOff .8s var(--e) forwards}
+@keyframes skSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes skOff{from{transform:translateX(-20%);opacity:1}to{transform:translateX(110%);opacity:0}}
 
 /* ─── investment ─── */
 .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:clamp(32px,5vh,58px)}
@@ -911,4 +943,15 @@ select.fi option{background:#16120F;color:#F6F1EA}
   .sz-drop{display:none}
   .sz-oops-card,.sz-oops-scrim{transition:none}
   .sz-strip-dot::after{animation:none}
+}
+
+/* ─── micro-interactions: label layer, and the quiet fallbacks for reduced motion ─── */
+.btn-in{display:inline-flex;align-items:center;justify-content:center;gap:inherit}
+@media(prefers-reduced-motion:reduce){
+  .sk::after{display:none}
+  .gitem.sk img{transform:none}
+  .drawer{transform:none}
+  #cf-btn.loading{transform:none}
+  #cf-btn.loading .btn-in{opacity:.35}
+  #cf-btn.loading .btn-prog{animation:none;opacity:.35;transform:none;width:100%}
 }
