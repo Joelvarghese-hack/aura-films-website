@@ -1270,7 +1270,7 @@ await writeFile('../llms.txt', [
 '## Pages',
 '',
 '- [Home](' + SITE + '): the studio, the work and how a booking runs.',
-'- [Gallery](' + SITE + 'gallery): 96 photographs across weddings, portraits, family and architecture.',
+'- [Gallery](' + SITE + 'gallery): ' + new Set(Object.values(GAL).flat()).size + ' photographs across weddings, portraits, family and architecture.',
 '- [About](' + SITE + 'about): who Albin is and how he works.',
 '- [Investment](' + SITE + 'investment): every package and price, in full.',
 '- [Questions answered](' + SITE + 'faq): booking, travel, turnaround, second photographers, print releases.',
