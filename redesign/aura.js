@@ -496,7 +496,12 @@
       e.preventDefault();
       var btn=document.getElementById('cf-btn'),label=btn.innerHTML;
       cfBusy(btn);
-      fetch('https://api.web3forms.com/submit',{method:'POST',body:new FormData(cf),headers:{Accept:'application/json'}})
+      var fd=new FormData(cf);
+      /* sales pitches still send, but get a tagged subject so the inbox can sort them away from real bookings */
+      var PITCH=/\b(seo|backlinks?|guest post|web ?design|website (re)?design|redesign your website|marketing (services|agency|strategy)|digital marketing|lead gen(eration)?|more (leads|clients|customers)|grow your business|outsourc\w*|virtual assistants?|app development|software development|social media management|ppc|google ranking|first page of google|rank(ing)? higher|our services|white ?label|partnership opportunit\w*|merchant services|business loan|funding)\b/i;
+      var txt=Array.prototype.map.call(cf.querySelectorAll('textarea,input[type=text]'),function(el){return el.value;}).join(' ');
+      if(PITCH.test(txt)) fd.set('subject','[Possible sales pitch] '+(fd.get('subject')||''));
+      fetch('https://api.web3forms.com/submit',{method:'POST',body:fd,headers:{Accept:'application/json'}})
         .then(function(r){ return r.json(); })
         .then(function(j){
           if(j.success){ cf.classList.add('sent'); document.getElementById('cformThanks').classList.add('show');

@@ -251,6 +251,7 @@ input[type=date].fi::-webkit-calendar-picker-indicator{filter:invert(.85);opacit
 .consent{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.55;color:var(--paper-2);cursor:pointer}
 .consent input[type=checkbox]{width:20px;height:20px;margin-top:3px;flex:0 0 auto;accent-color:var(--acc);cursor:pointer}
 .consent a{color:var(--acc);text-decoration:underline}
+.cf-pitch-note{margin:0;font-size:14px;line-height:1.55;color:var(--paper-2);opacity:.8}
 #cf-btn{width:100%;margin-top:4px}
 #cf-btn{position:relative;overflow:hidden;transform-origin:50% 50%;
   transition:transform .6s cubic-bezier(.34,1.32,.64,1),background-color .35s var(--e),color .35s var(--e),border-color .35s var(--e)}
