@@ -796,6 +796,7 @@ html.theme-light .mk-on-light{display:inline-block}
 .sz-rain b{font-family:var(--d);font-weight:600;color:var(--paper)}
 .sz-book{margin-top:auto;width:100%;white-space:normal;text-align:center;line-height:1.2}
 .sz-card>.sz-rain{margin-bottom:24px}
+.sz-card>.sz-more{margin:-10px 0 22px}
 /* fall is one card: details on the left, the two days on the right */
 .sz-cards--one{grid-template-columns:1fr}
 @media(min-width:1001px){

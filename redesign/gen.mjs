@@ -288,10 +288,28 @@ const GAL={
  weddings:['wed-1.jpg','std-01.jpg','wed-2.jpg','std-05.jpg','wed-3.jpg','std-02.jpg','wed-4.jpg','wed-5.jpg','wed-6.jpg','wed-7.jpg','wed-8.jpg','wed-9.jpg','wed-10.jpg','wed-11.jpg','wed-12.jpg','wed-13.jpg','_DSC8307.jpg','IMG_9548.JPG.jpeg','_DSC8637.jpg','_DSC8672.jpg','_DSC8231.jpg','_DSC8243.jpg','IMG_9356.JPG.jpeg','_DSC8034.jpg','_DSC8577.jpg','_DSC8016.jpg','_DSC8021.jpg','_DSC8238.jpg','_DSC8239.jpg','_DSC8241.jpg','IMG_9115.jpg','IMG_8926.JPG.jpeg','_DSC7542.jpg','_DSC7545.jpg','_DSC1460.jpg','_DSC1513.jpg','_DSC1655.jpg','_DSC1841.jpg','_DSC1894.jpg','_DSC2012.jpg','_DSC2024.jpg','std-03.jpg','std-04.jpg','std-09.jpg','std-06.jpg','std-10.jpg','std-07.jpg','std-11.jpg','std-08.jpg','std-12.jpg'],
  portraits:['por-snow-1.jpg','por-1.jpg','por-2.jpg','por-3.jpg','por-4.jpg','por-5.jpg','por-stairs-1.jpg','por-6.jpg','por-7.jpg','por-8.jpg','por-9.jpg','por-10.jpg','por-snow-trio.jpg','por-11.jpg','por-12.jpg','por-13.jpg','por-14.jpg','IMG_3431.JPG.jpeg','por-stairs-2.jpg','IMG_3432.JPG.jpeg','IMG_3437.JPG.jpeg','IMG_3438.JPG.jpeg','IMG_7777.JPG.jpeg','IMG_9906.JPG.jpeg','por-snow-2.jpg','IMG_9907.JPG.jpeg','_DSC8015.jpg','_DSC8049.jpg','_DSC8215.jpg'],
  family:['baby-1.jpg','baby-2.jpg','baby-3.jpg','baby-4.jpg','baby-5.jpg','baby-6.jpg','baby-7.jpg','baby-8.jpg','baby-9.jpg','baby-10.jpg','baby-11.jpg','baby-12.jpg','baby-13.jpg','baby-14.jpg','baby-15.jpg','baby-16.jpg','baby-17.jpg','baby-18.jpg','baby-19.jpg','_DSC7794.jpeg','_DSC7798.jpeg','_DSC7883.jpeg','_DSC1248.jpg','_DSC1267.jpg','_DSC1347.jpg','_DSC1351.jpg','_DSC1352.jpg','_DSC1487.jpg','_DSC1500.jpg','_DSC1534.jpg','IMG_8816.JPG.jpeg','IMG_8829.JPG.jpeg','_DSC2163.jpg','_DSC2175.jpg','_DSC2313.jpg','_DSC2394.jpg','_DSC2521.jpg','_DSC2571.jpg','_DSC2667.jpg','IMG_1265.jpg'],
+ christmas:['xmas-01.jpg','xmas-02.jpg','xmas-03.jpg','xmas-04.jpg','xmas-05.jpg','xmas-06.jpg','xmas-07.jpg','xmas-08.jpg','xmas-09.jpg','xmas-10.jpg','xmas-11.jpg','xmas-12.jpg'],
  architecture:['arch-1.jpg','arch-2.jpg','arch-3.jpg','arch-4.jpg','arch-5.jpg','arch-6.jpg','arch-7.jpg','arch-8.jpg','arch-9.jpg'],
 };
-const LABELS={weddings:'Weddings',portraits:'Portraits',family:'Family & Maternity',architecture:'Architecture'};
-const CAT_T={};for(const k of Object.keys(GAL)) CAT_T[k]=await catTone(k,GAL[k]);
+const LABELS={weddings:'Weddings',portraits:'Portraits',family:'Family & Maternity',christmas:'Christmas Minis',architecture:'Architecture'};
+/* what is in the picture, for screen readers and image search; photos without an entry use the section name */
+const GAL_ALT={
+ 'xmas-01.jpg':'A woman in a white faux-fur jacket laughs on the floor in front of a lit Christmas tree',
+ 'xmas-02.jpg':'A woman sits with her chin on her hands, Christmas lights glowing behind her',
+ 'xmas-03.jpg':'A woman in a plaid skirt hugs her white jacket and smiles beside a red and gold Christmas tree',
+ 'xmas-04.jpg':'A close portrait in soft red light, looking down, with Christmas lights blurred behind',
+ 'xmas-05.jpg':'A woman kneels to hang a red ornament on the Christmas tree beside a white fireplace',
+ 'xmas-06.jpg':'A woman smiles at the camera with a Christmas tree softly out of focus behind her',
+ 'xmas-07.jpg':'A woman smiles at a small disco ball she is holding up beside the Christmas tree',
+ 'xmas-08.jpg':'A woman leans in with a wide smile, warm Christmas lights behind her',
+ 'xmas-09.jpg':'A close portrait of a woman laughing and looking to one side by the Christmas tree',
+ 'xmas-10.jpg':'A woman tosses a red ornament into the air beside the Christmas tree',
+ 'xmas-11.jpg':'A black and white portrait of a woman lying on the floor, resting her cheek on her hand',
+ 'xmas-12.jpg':'A woman looks down and smiles, Christmas lights blurred into gold circles behind her',
+};
+/* Christmas would come out burgundy, the same as Family right above it, so it gets its own night-pine */
+const CAT_T_SET={christmas:'18,46,42'};
+const CAT_T={};for(const k of Object.keys(GAL)) CAT_T[k]=CAT_T_SET[k]||await catTone(k,GAL[k]);
 
 const faqItems=[
  ['How do we book a date?','Send us your date and location through the form or by email. A signed agreement and a deposit hold the date, first come, first served.'],
@@ -513,10 +531,10 @@ function buildGallery(){
     const files=GAL[cat].filter(f=>!seen.has(f)&&seen.add(f));
     return `<section class="gsec" id="${cat}" data-c="${CAT_T[cat]}"><div class="container">
 <div class="ghead"><h2 class="h-xl reveal">${esc(LABELS[cat])}</h2></div>
-<div class="gal-grid">${files.map(f=>`<figure class="gitem" data-full="images/${f}" tabindex="0" role="button" aria-label="Open ${esc(LABELS[cat])} photograph"><img src="images/${f}" alt="${esc(LABELS[cat])} by Aura Films" loading="lazy"></figure>`).join('')}</div>
+<div class="gal-grid">${files.map(f=>`<figure class="gitem" data-full="images/${f}" tabindex="0" role="button" aria-label="Open ${esc(LABELS[cat])} photograph"><img src="images/${f}" alt="${esc(GAL_ALT[f]||LABELS[cat]+' by Aura Films')}" loading="lazy"></figure>`).join('')}</div>
 </div></section>`;
   }).join('');
-  return head('Wedding &amp; Portrait Photography Gallery, Kingston · Aura Films','Real weddings, portraits, family and architecture photography from Kingston and across Ontario, shot and hand-edited by Albin of Aura Films.','gallery')+nav('Gallery')+`
+  return head('Wedding &amp; Portrait Photography Gallery, Kingston · Aura Films','Real weddings, portraits, family, Christmas minis and architecture photography from Kingston and across Ontario, shot and hand-edited by Albin of Aura Films.','gallery')+nav('Gallery')+`
 <header class="phero" data-c="${T('wed-3.jpg')}"><div class="container">
 <h1 class="h-display">The <em>gallery.</em></h1>
 <p class="phero-sub reveal">Tap any photo to see it full size.</p>
@@ -635,7 +653,7 @@ return `<article class="sz-card reveal${o.cls?' '+o.cls:''}${open?'':' is-closed
 <div class="sz-price"><p class="tier-price"><span>$</span>${SZ_PRICE[set]}</p><p class="tier-note">per session, everything below included</p></div>
 <ul class="tier-list">${szIncl.map(x=>`<li>${tick}<span>${x}</span></li>`).join('')}</ul>
 <div class="sz-days"${o.days.length===1?' style="grid-template-columns:1fr"':''}>${o.days.map(szDay).join('')}</div>
-<p class="sz-rain">${o.weather}</p>
+<p class="sz-rain">${o.weather}</p>${o.more?`<p class="sz-more"><a class="txt-link" href="${o.more[0]}">${o.more[1]} ${arrow}</a></p>`:''}
 <a class="btn btn-solid sz-book" href="#book" data-session="${first.key}"${open?'':' hidden'}>Request a ${o.short} slot ${arrow}</a>
 <button class="btn sz-book sz-book--closed" type="button" data-oops="${set}"${open?' hidden':''}>${SZ_SEASON[set].pill}</button>
 </article>`;};
@@ -728,7 +746,7 @@ ${szChart}
 <figure><img src="images/por-snow-2.jpg" alt="A woman in a plum sweater looks across a snowy wood, tucking her hair behind her ear" loading="lazy"></figure>
 </div>
 <div class="sz-cards">
-${szCard({name:'Holiday Minis',short:'holiday',badge:'December only',when:'Any day this December. Tell us a day that suits you and we’ll confirm.',days:SZ_DAYS.filter(d=>d.set==='holiday'),weather:'<b>Weather:</b> if the day turns wet or icy, we pick another December day together. Snow is a bonus this month, not a promise. Galleries come back within ten days.',cls:'sz-card--any'})}
+${szCard({name:'Holiday Minis',short:'holiday',badge:'December only',when:'Any day this December. Tell us a day that suits you and we’ll confirm.',days:SZ_DAYS.filter(d=>d.set==='holiday'),weather:'<b>Weather:</b> if the day turns wet or icy, we pick another December day together. Snow is a bonus this month, not a promise. Galleries come back within ten days.',more:['/gallery#christmas','See a Christmas mini session'],cls:'sz-card--any'})}
 ${szCard({name:'Snow Minis',short:'snow',badge:'Snow on the ground, 16 winters of 16',when:'Saturday January 23 and Sunday January 24, 2027',days:SZ_DAYS.filter(d=>d.set==='snow'),weather:'<b>Weather date:</b> Saturday January 30, same time. Dress warm: January here averages −7&nbsp;°C.',cls:'sz-card--snow'})}
 </div>
 </div></section>`;
@@ -1273,7 +1291,7 @@ await writeFile(PUB+'llms.txt', [
 '## Pages',
 '',
 '- [Home](' + SITE + '): the studio, the work and how a booking runs.',
-'- [Gallery](' + SITE + 'gallery): ' + new Set(Object.values(GAL).flat()).size + ' photographs across weddings, portraits, family and architecture.',
+'- [Gallery](' + SITE + 'gallery): ' + new Set(Object.values(GAL).flat()).size + ' photographs across weddings, portraits, family, Christmas minis and architecture.',
 '- [About](' + SITE + 'about): who Albin is and how he works.',
 '- [Investment](' + SITE + 'investment): every package and price, in full.',
 '- [Questions answered](' + SITE + 'faq): booking, travel, turnaround, second photographers, print releases.',
