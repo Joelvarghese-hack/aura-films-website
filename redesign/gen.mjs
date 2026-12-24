@@ -1339,6 +1339,14 @@ const accessibility=legalShell('Accessibility',`
 <h2>3. Known limitations</h2><p>Our optional booking calendar is provided by Calendly, and we do not control its accessibility. If it does not work for you, email or call us and we will book you directly.</p>
 <h2>4. Feedback and other formats</h2><p>If anything on this site is hard to use, or you would like information in another format, contact us at <a href="mailto:itsaurafilms@gmail.com">itsaurafilms@gmail.com</a> or <a href="tel:+13439894546">343 989 4546</a>. We reply within 24 to 48 hours.</p>`);
 await writeFile(PUB+'accessibility.html',finalize(accessibility));
+/* ── files that left the site ── Cloudflare can keep handing out a deleted file from its cache for up
+   to a week. Redirects are followed before that cache is looked at, so every photo in
+   photos-not-on-site/, and the odd spellings that once opened private files, go to the home page. */
+{
+  const photos=readdirSync('../photos-not-on-site').filter(f=>/\.(jpe?g|png|webp)$/i.test(f)).sort().map(f=>'/images/'+encodeURIComponent(f));
+  const odd=['/RUNBOOK%2Emd','/package%2Ejson','/redesign/aura.js','/redesign/aura.css','/%*'];
+  await writeFile(PUB+'_redirects',[...photos,...odd].map(x=>x+' / 302').join(NL)+NL);
+}
 /* ── security headers ── each small script written inside a page is listed by its fingerprint, so the
    browser refuses any script that was not part of this build. Never edit public/_headers by hand:
    change it here and run the generator, or the fingerprints will not match the pages. */
