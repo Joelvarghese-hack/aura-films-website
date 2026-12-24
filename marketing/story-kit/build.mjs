@@ -11,7 +11,7 @@ import { pathToFileURL } from 'url';
 
 const ROOT = process.cwd(), KIT = ROOT + '/marketing/story-kit', OUT = KIT + '/out';
 const u = p => pathToFileURL(ROOT + '/' + p).href;
-const img = f => u('images/' + f);
+const img = f => u('public/images/' + f);
 const FPS = 30, DUR = 8;
 const fonts = readdirSync(KIT + '/fonts').map(f => {
   const [fam, w, st] = f.replace('.woff2', '').split(/-(?=\d)|-(?=normal|italic)/);

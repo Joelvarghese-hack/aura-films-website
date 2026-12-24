@@ -10,8 +10,8 @@ import sharp from "sharp";
 import { readdirSync, mkdirSync, existsSync, copyFileSync } from "fs";
 import { join } from "path";
 
-const SRC = "images", ORIG = "_originals";
-const LOGO = "images/aura-logo-white.png";
+const SRC = "public/images", ORIG = "_originals";
+const LOGO = "public/images/aura-logo-white.png";
 const LONG_EDGE = 2048, LOGO_W_PCT = 0.16, MARGIN_PCT = 0.035, OPACITY = 0.34, SHADOW_OPACITY = 0.3;
 mkdirSync(ORIG, { recursive: true });
 

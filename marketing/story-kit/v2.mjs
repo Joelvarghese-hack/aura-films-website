@@ -6,7 +6,7 @@ import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 
 const ROOT = process.cwd(), KIT = ROOT + '/marketing/story-kit', OUT = KIT + '/out-v2';
-const u = p => pathToFileURL(ROOT + '/' + p).href, img = f => u('images/' + f);
+const u = p => pathToFileURL(ROOT + '/' + p).href, img = f => u('public/images/' + f);
 const fonts = readdirSync(KIT + '/fonts').map(f => {
   const [fam, w, st] = f.replace('.woff2', '').split(/-(?=\d)|-(?=normal|italic)/);
   return `@font-face{font-family:"${fam}";src:url("${u('marketing/story-kit/fonts/' + f)}");font-weight:${w};font-style:${st}}`;

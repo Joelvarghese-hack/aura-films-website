@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 import { DAYS } from './content.mjs';
 
 const ROOT = process.cwd(), NOV = ROOT + '/marketing/nov', OUT = NOV + '/out';
-const u = p => pathToFileURL(ROOT + '/' + p).href, img = f => u('images/' + f);
+const u = p => pathToFileURL(ROOT + '/' + p).href, img = f => u('public/images/' + f);
 const DUR = 15, FPS = 30;
 const FONTS = readdirSync(NOV + '/fonts').map(f => {
   const [fam, w, st] = f.replace('.woff2', '').split(/-(?=\d)|-(?=normal|italic)/);
@@ -321,7 +321,7 @@ print(json.dumps([round(float(v),2) for v in idx]))`], { stdio: ['ignore', 'pipe
 if (mode === 'audio') process.exit(0);
 
 const launch = () => puppeteer.launch({ executablePath: C, protocolTimeout: 600000, args: ['--no-sandbox', '--allow-file-access-from-files'] });
-const gsap = u('redesign/vendor/gsap.min.js');
+const gsap = u('public/redesign/vendor/gsap.min.js');
 const browsers = [];
 const page = async () => { const br = await launch(); browsers.push(br); const pg = await br.newPage(); await pg.setViewport({ width: 1080, height: 1920 }); return pg; };
 const doc = (css, body, js) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><script src="${gsap}"></script></head><body>${body}<div class="vig"></div><div class="grain"></div>

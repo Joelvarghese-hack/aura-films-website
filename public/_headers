@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-03W+yQcJGfltiKklzhEKsBBTNs0b01JkqFEQNjYdnc4=' 'sha256-tl7Ja0OzLtM3eis3z7LcSqOIBcfJfEtZJIfwiGsJdhA=' 'sha256-424qK4bmIugInyBHTXIfKi5sdcv0hQr5IRs/N5prGuc=' 'sha256-2w7ZXtP0xqadIItfQHXUyJ6Ad3sdbUrdaVYnxMGVXsk=' 'sha256-/p+lUgmn4C1HvjYwZNHznb9R6M1DD75mVz3+CNpEmmY=' https://assets.calendly.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://assets.calendly.com; font-src 'self'; img-src 'self' data: https://assets.calendly.com https://www.googletagmanager.com https://*.google-analytics.com; frame-src https://calendly.com; connect-src 'self' https://api.web3forms.com https://calendly.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+  Cross-Origin-Opener-Policy: same-origin
+  ! Access-Control-Allow-Origin

@@ -8,10 +8,19 @@ _originals/
 # Temporary screenshots used during development
 temp-*.png
 
-# Node tooling installed locally for image work (sharp). Not needed in the repo.
-node_modules/@img/
-node_modules/sharp/
-node_modules/detect-libc/
+# Packages the build tools need. Install them with "npm install"; never commit them.
+node_modules/
+
+# Secrets never belong in this repository. Keys go in a password manager or in the service that uses them.
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+
+# Files the computer makes on its own
+.DS_Store
+Thumbs.db
 
 # Local agent tooling that landed in the worktree — not part of the website.
 .agents/

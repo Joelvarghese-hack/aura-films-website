@@ -495,6 +495,7 @@
     cf.addEventListener('submit',function(e){
       e.preventDefault();
       var btn=document.getElementById('cf-btn'),label=btn.innerHTML;
+      if(btn.classList.contains('loading')) return;   /* one message at a time: a second tap or Enter while it sends does nothing */
       cfBusy(btn);
       var fd=new FormData(cf);
       /* sales pitches still send, but get a tagged subject so the inbox can sort them away from real bookings */
@@ -734,6 +735,7 @@
     }
     var leaving=false;
     document.addEventListener('click',function(e){
+      if(e.defaultPrevented) return;            /* already handled, e.g. "Book a date" opening the calendar */
       var a=e.target.closest&&e.target.closest('a'); if(!a||leaving) return;
       var href=a.getAttribute('href');
       if(!href||href.charAt(0)==='#'||a.target==='_blank'||a.hasAttribute('download')) return;

@@ -1,9 +1,9 @@
 /**
- * webp.mjs — convert every photo in images/ to a .webp sibling and record each
+ * webp.mjs — convert every photo in public/images/ to a .webp sibling and record each
  * image's pixel dimensions. Re-runnable. Run:  node webp.mjs
  *
  * Output:
- *   images/<name>.webp        — WebP copy (originals kept as <picture> fallback)
+ *   public/images/<name>.webp — WebP copy (originals kept as <picture> fallback)
  *   redesign/image-dims.json  — { "<name>": [width, height] } used by gen.mjs to
  *                               set width/height on <img> (stops layout shift)
  */
@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { readdirSync, writeFileSync, statSync } from "fs";
 import { join } from "path";
 
-const SRC = "images";
+const SRC = "public/images";
 const isPhoto = (f) => /\.(jpe?g|png)$/i.test(f) && !/\.webp$/i.test(f);
 const files = readdirSync(SRC).filter(isPhoto);
 

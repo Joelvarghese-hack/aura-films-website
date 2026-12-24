@@ -4,6 +4,9 @@ import { createHash } from 'crypto';
 /* asset version tags: a changed file always gets a new URL, so no browser keeps a stale copy */
 const V=f=>createHash('md5').update(readFileSync(f)).digest('hex').slice(0,8);
 import { writeFile, readFile } from 'fs/promises';
+/* The website is everything inside public/ and nothing else. Cloudflare publishes only that folder
+   (see wrangler.toml), so notes, scripts and this generator can never be opened from the web. */
+const PUB='../public/';
 const IMG='images/';
 const DIMS=JSON.parse(await readFile(new URL('./image-dims.json',import.meta.url)));
 /* Live booking: paste your Calendly link here (e.g. https://calendly.com/aurafilms/consultation).
@@ -46,7 +49,7 @@ const TONE_V=4;
 let TONES={};
 try{ const c=JSON.parse(await readFile(TONES_FILE,'utf8')); if(c._v===TONE_V) TONES=c; }catch(e){}
 async function pixelsOf(file){
-  const {data}=await sharp('../images/'+file).resize(48,48,{fit:'inside'}).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  const {data}=await sharp(PUB+'images/'+file).resize(48,48,{fit:'inside'}).removeAlpha().raw().toBuffer({resolveWithObject:true});
   return data;
 }
 function hsl2rgb(h,s,l){
@@ -89,7 +92,7 @@ function toneFrom(buffers){
 }
 if(sharp){
   TONES={_v:TONE_V};
-  for(const f of readdirSync('../images').filter(f=>/.jpe?g$/i.test(f)&&!/^c_/.test(f))){
+  for(const f of readdirSync(PUB+'images').filter(f=>/.jpe?g$/i.test(f)&&!/^c_/.test(f))){
     try{TONES[f]=toneFrom([await pixelsOf(f)]);}catch(e){TONES[f]='22,18,16';}
   }
 }
@@ -265,11 +268,11 @@ const contactForm=`<div class="cform-wrap">
 <input type="hidden" name="subject" value="New enquiry from the Aura Films website">
 <input type="hidden" name="from_name" value="Aura Films Website">
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
-<div><label class="fl" for="cf-name">Your Name</label><input class="fi" id="cf-name" name="name" required placeholder="What should we call you?"></div>
-<div><label class="fl" for="cf-email">Email</label><input class="fi" id="cf-email" type="email" name="email" required placeholder="you@email.com"></div>
+<div><label class="fl" for="cf-name">Your Name</label><input class="fi" id="cf-name" name="name" required maxlength="100" placeholder="What should we call you?"></div>
+<div><label class="fl" for="cf-email">Email</label><input class="fi" id="cf-email" type="email" name="email" required maxlength="254" placeholder="you@email.com"></div>
 <div><label class="fl" for="cf-date">Event Date</label><input class="fi" id="cf-date" type="date" name="event_date"></div>
-<div><label class="fl" for="cf-svc">Service</label><input class="fi" id="cf-svc" name="service" placeholder="Wedding, portrait, maternity"></div>
-<div class="full"><label class="fl" for="cf-msg">Tell us about your day</label><textarea class="fi" id="cf-msg" name="message" required placeholder="The date, the place, rough plans, anything you’re still unsure about."></textarea></div>
+<div><label class="fl" for="cf-svc">Service</label><input class="fi" id="cf-svc" name="service" maxlength="120" placeholder="Wedding, portrait, maternity"></div>
+<div class="full"><label class="fl" for="cf-msg">Tell us about your day</label><textarea class="fi" id="cf-msg" name="message" required maxlength="5000" placeholder="The date, the place, rough plans, anything you’re still unsure about."></textarea></div>
 ${HCAPTCHA?`<div class="full"><div class="h-captcha" data-sitekey="${HCAPTCHA}"></div></div>`:''}<p class="full cf-pitch-note">Selling a service? Please email us instead. This form is for bookings.</p><div class="full consent-row"><label class="consent" for="cf-consent"><input type="checkbox" id="cf-consent" name="privacy_consent" value="I agree" required> <span>I've read the <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a> and consent to Aura Films storing the details I've entered so they can respond to my enquiry. <span aria-hidden="true">*</span></span></label></div>
 ${MARKETING?`<div class="full consent-row"><label class="consent" for="cf-marketing"><input type="checkbox" id="cf-marketing" name="marketing_optin" value="Yes, subscribe"> <span>Optional: email me occasional updates and offers from ${CASL_ID}. I can unsubscribe at any time.</span></label></div>`:''}
 <div class="full"><button class="btn btn-dark" id="cf-btn" type="submit">Send Enquiry ${arrow}</button></div>
@@ -772,13 +775,13 @@ ${szWinterOpen()&&!szSetOpen('fall')?szWinterSec()+'\n\n'+szFallSec():szFallSec(
 <input type="hidden" name="subject" value="Seasonal mini session request">
 <input type="hidden" name="from_name" value="Aura Films Website">
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
-<div><label class="fl" for="sz-name">Your Name</label><input class="fi" id="sz-name" name="name" required autocomplete="name" placeholder="What should we call you?"></div>
-<div><label class="fl" for="sz-email">Email</label><input class="fi" id="sz-email" type="email" name="email" required autocomplete="email" placeholder="you@email.com"></div>
+<div><label class="fl" for="sz-name">Your Name</label><input class="fi" id="sz-name" name="name" required maxlength="100" autocomplete="name" placeholder="What should we call you?"></div>
+<div><label class="fl" for="sz-email">Email</label><input class="fi" id="sz-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@email.com"></div>
 <div><label class="fl" for="sz-session">Date</label>${szSelect()}</div>
-<div><label class="fl" for="sz-time">Preferred time</label><input class="fi" id="sz-time" name="preferred_time" required placeholder="e.g. 2:30 pm, or any time after lunch"></div>
+<div><label class="fl" for="sz-time">Preferred time</label><input class="fi" id="sz-time" name="preferred_time" required maxlength="120" placeholder="e.g. 2:30 pm, or any time after lunch"></div>
 <div><label class="fl" for="sz-people">How many people</label><select class="fi" id="sz-people" name="people" required>${[1,2,3,4].map(n=>`<option value="${n}"${n===2?' selected':''}>${n}</option>`).join('')}</select></div>
-<div><label class="fl" for="sz-phone">Phone <span class="fl-opt">(optional)</span></label><input class="fi" id="sz-phone" type="tel" name="phone" autocomplete="tel" placeholder="For day-of updates"></div>
-<div class="full"><label class="fl" for="sz-msg">Anything we should know? <span class="fl-opt">(optional)</span></label><textarea class="fi" id="sz-msg" name="message" placeholder="Who is coming, a backup time, a dog, anything. For Holiday Minis, the December day you would like."></textarea></div>
+<div><label class="fl" for="sz-phone">Phone <span class="fl-opt">(optional)</span></label><input class="fi" id="sz-phone" type="tel" name="phone" maxlength="30" autocomplete="tel" placeholder="For day-of updates"></div>
+<div class="full"><label class="fl" for="sz-msg">Anything we should know? <span class="fl-opt">(optional)</span></label><textarea class="fi" id="sz-msg" name="message" maxlength="5000" placeholder="Who is coming, a backup time, a dog, anything. For Holiday Minis, the December day you would like."></textarea></div>
 <p class="full cf-pitch-note">Selling a service? Please email us instead. This form is for bookings.</p><div class="full consent-row"><label class="consent" for="sz-consent"><input type="checkbox" id="sz-consent" name="privacy_consent" value="I agree" required> <span>I've read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and consent to Aura Films storing the details I've entered so they can respond to my request. <span aria-hidden="true">*</span></span></label></div>
 <div class="full"><button class="btn btn-dark" id="cf-btn" type="submit">Request my slot ${arrow}</button></div>
 </form>
@@ -1209,10 +1212,10 @@ const faqPage=finalize(head('Questions, Answered · Aura Films',
    mainEntity:FAQ.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))
  })+'</script></head>');
 
-await writeFile('../faq.html',faqPage);
-for(const sp of SERVICE_PAGES) await writeFile('../'+sp.out,withSchema(lpShell(sp)));
-for(const hp of HUB_PAGES) await writeFile('../'+hp.out,withSchema(hubShell(hp)).replace('</head>',faqLd(hp)+'</head>'));
-for(const x of PLACES) await writeFile('../'+x.slug+'.html',withSchema(placePage(x)));
+await writeFile(PUB+'faq.html',faqPage);
+for(const sp of SERVICE_PAGES) await writeFile(PUB+sp.out,withSchema(lpShell(sp)));
+for(const hp of HUB_PAGES) await writeFile(PUB+hp.out,withSchema(hubShell(hp)).replace('</head>',faqLd(hp)+'</head>'));
+for(const x of PLACES) await writeFile(PUB+x.slug+'.html',withSchema(placePage(x)));
 
 /* lastmod = the day a page's content last really changed, not the build date: a sitemap that
    marks every page as new on every build teaches Google to ignore its dates. Each page is
@@ -1220,13 +1223,13 @@ for(const x of PLACES) await writeFile('../'+x.slug+'.html',withSchema(placePage
 const LM_FILE=new URL('./lastmod.json',import.meta.url);
 let LM={}; try{ LM=JSON.parse(await readFile(LM_FILE,'utf8')); }catch(e){}
 const lastmod=p=>{
-  const file='../'+(p===''?'index':p.replace(/\/$/,''))+'.html';
+  const file=PUB+(p===''?'index':p.replace(/\/$/,''))+'.html';
   let html=''; try{ html=readFileSync(new URL(file,import.meta.url),'utf8'); }catch(e){ return today; }
   const print=createHash('sha1').update(html.replace(/\?v=[0-9a-z.]+/gi,'')).digest('hex').slice(0,16);
   if(!LM[p]||LM[p].hash!==print) LM[p]={hash:print,date:today};
   return LM[p].date;
 };
-await writeFile('../sitemap.xml',
+await writeFile(PUB+'sitemap.xml',
   ['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     .concat(PAGES.map(([p,pr])=>{const imgs=PAGE_IMAGES[p];
       return '  <url><loc>'+SITE+p+'</loc><lastmod>'+lastmod(p)+'</lastmod><priority>'+pr.toFixed(1)+'</priority>'+(imgs?NL+imgs.join(NL)+NL+'  ':'')+'</url>';}))
@@ -1236,9 +1239,9 @@ await writeFile(LM_FILE,JSON.stringify(LM,null,1)+NL);
 {
   const { execFileSync } = await import('node:child_process');
   const { copyFileSync } = await import('node:fs');
-  for (const [src, out] of [['aura.css','aura.min.css'], ['aura.js','aura.min.js']]) {
+  for (const [src, out] of [['aura.css',PUB+'redesign/aura.min.css'], ['aura.js',PUB+'redesign/aura.min.js']]) {
     try {
-      execFileSync('npx', ['--yes','esbuild', src, '--minify', '--outfile=' + out],
+      execFileSync('npx', ['--yes','esbuild@0.28.2', src, '--minify', '--outfile=' + out],
                    { stdio: 'ignore', shell: true });
     } catch {
       copyFileSync(src, out);
@@ -1247,7 +1250,7 @@ await writeFile(LM_FILE,JSON.stringify(LM,null,1)+NL);
   }
 }
 
-await writeFile('../llms.txt', [
+await writeFile(PUB+'llms.txt', [
 '# Aura Films',
 '',
 '> Photography studio in Kingston, Ontario, run by Albin. Weddings, portraits, family and',
@@ -1308,9 +1311,9 @@ await writeFile('../llms.txt', [
 ''
 ].join(NL));
 
-await writeFile('../robots.txt',
+await writeFile(PUB+'robots.txt',
   ['User-agent: *','Allow: /','Disallow: /_originals/','','Sitemap: '+SITE+'sitemap.xml',''].join(NL));
-await writeFile('../404.html',finalize(head('Page not found, Aura Films','That page does not exist. Browse the Aura Films gallery, packages or get in touch.','404')+nav('')+
+await writeFile(PUB+'404.html',finalize(head('Page not found, Aura Films','That page does not exist. Browse the Aura Films gallery, packages or get in touch.','404')+nav('')+
 `<main class="legal"><div class="container" style="max-width:860px">
 <p class="updated">Error 404</p>
 <h1 class="serif">That page has <em>wandered off.</em></h1>
@@ -1320,36 +1323,43 @@ await writeFile('../404.html',finalize(head('Page not found, Aura Films','That p
 <ul><li><a href="/gallery">The full gallery</a></li><li><a href="/investment">Packages and pricing</a></li><li><a href="/seasonal">Seasonal mini sessions</a></li><li><a href="/about">About Albin</a></li><li><a href="/about#contact">Get in touch</a></li></ul>
 </div></main>`+foot()));
 
-await writeFile('../index.html',withSchema(homeHTML));
-await writeFile('../gallery.html',withSchema(finalize(buildGallery())));
-await writeFile('../about.html',withSchema(finalize(about)));
-await writeFile('../investment.html',withSchema(finalize(investment)));
-await writeFile('../seasonal.html',withSchema(finalize(seasonal)).replace('</head>',faqLd({faq:SZ_FAQ})+'</head>'));
-await writeFile('../privacy.html',finalize(privacy));
-await writeFile('../terms.html',finalize(terms));
-await writeFile('../cookie.html',finalize(cookie));
-await writeFile('../refund.html',finalize(refund));
-/* ── only the public site is reachable: everything else in the repo (notes, scripts, fonts
-   under licence, screenshots, tooling) is redirected home. Regenerated on every build, so
-   anything added later is covered automatically. */
-{
-  const ROOT_OK=/^(.*.html|sitemap.xml|robots.txt|llms.txt|favicon.ico|favicon(-32)?.png|apple-touch-icon.png|slots.json|_headers|_redirects)$/;
-  const DIR_OK=new Set(['images','redesign']),RD_OK=new Set(['aura.css','aura.js','aura.min.css','aura.min.js','fonts','vendor']);
-  const enc=p=>p.split('/').map(encodeURIComponent).join('/');
-  const rules=[];
-  for(const d of readdirSync('..',{withFileTypes:true})){
-    if(d.name==='.git') continue;
-    if(d.isDirectory()){ if(!DIR_OK.has(d.name)) rules.push('/'+enc(d.name)+'/* / 301'); }
-    else if(!ROOT_OK.test(d.name)) rules.push('/'+enc(d.name)+' / 301');
-  }
-  for(const d of readdirSync('.',{withFileTypes:true})) if(!RD_OK.has(d.name)) rules.push('/redesign/'+enc(d.name)+(d.isDirectory()?'/*':'')+' / 301');
-  await writeFile('../_redirects',rules.join(NL)+NL);
-}
+await writeFile(PUB+'index.html',withSchema(homeHTML));
+await writeFile(PUB+'gallery.html',withSchema(finalize(buildGallery())));
+await writeFile(PUB+'about.html',withSchema(finalize(about)));
+await writeFile(PUB+'investment.html',withSchema(finalize(investment)));
+await writeFile(PUB+'seasonal.html',withSchema(finalize(seasonal)).replace('</head>',faqLd({faq:SZ_FAQ})+'</head>'));
+await writeFile(PUB+'privacy.html',finalize(privacy));
+await writeFile(PUB+'terms.html',finalize(terms));
+await writeFile(PUB+'cookie.html',finalize(cookie));
+await writeFile(PUB+'refund.html',finalize(refund));
 const accessibility=legalShell('Accessibility',`
 <p>Aura Films wants everyone to be able to browse our work, read our prices and get in touch, whatever device or assistive technology they use.</p>
 <h2>1. Our standard</h2><p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA. We test the site with automated accessibility tools and by keyboard, and we fix what we find.</p>
 <h2>2. What the site does</h2><ul><li>Text alternatives that describe each photograph.</li><li>Full keyboard access, a skip link, visible focus and labelled form fields.</li><li>Text and background colours that meet WCAG contrast ratios.</li><li>Animation that switches off when your device’s “reduce motion” setting is on.</li><li>Layouts that adapt from small phones to large screens.</li></ul>
 <h2>3. Known limitations</h2><p>Our optional booking calendar is provided by Calendly, and we do not control its accessibility. If it does not work for you, email or call us and we will book you directly.</p>
 <h2>4. Feedback and other formats</h2><p>If anything on this site is hard to use, or you would like information in another format, contact us at <a href="mailto:itsaurafilms@gmail.com">itsaurafilms@gmail.com</a> or <a href="tel:+13439894546">343 989 4546</a>. We reply within 24 to 48 hours.</p>`);
-await writeFile('../accessibility.html',finalize(accessibility));
+await writeFile(PUB+'accessibility.html',finalize(accessibility));
+/* ── security headers ── each small script written inside a page is listed by its fingerprint, so the
+   browser refuses any script that was not part of this build. Never edit public/_headers by hand:
+   change it here and run the generator, or the fingerprints will not match the pages. */
+{
+  const seen=new Set();
+  for(const f of readdirSync(PUB).filter(f=>f.endsWith('.html')).sort())
+    for(const [,attrs,code] of readFileSync(PUB+f,'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))
+      if(!/\bsrc=/.test(attrs)&&!/application\/ld\+json/.test(attrs)) seen.add("'sha256-"+createHash('sha256').update(code).digest('base64')+"'");
+  const csp=["default-src 'self'","base-uri 'self'","object-src 'none'",
+    "script-src 'self' "+[...seen].join(' ')+" https://assets.calendly.com https://www.googletagmanager.com",
+    "style-src 'self' 'unsafe-inline' https://assets.calendly.com","font-src 'self'",
+    "img-src 'self' data: https://assets.calendly.com https://www.googletagmanager.com https://*.google-analytics.com",
+    "frame-src https://calendly.com",
+    "connect-src 'self' https://api.web3forms.com https://calendly.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+    "form-action 'self' https://api.web3forms.com","frame-ancestors 'none'","upgrade-insecure-requests"].join('; ');
+  const lines=['/*','  Content-Security-Policy: '+csp,'  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+    '  X-Content-Type-Options: nosniff','  X-Frame-Options: DENY','  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: geolocation=(), camera=(), microphone=()','  Cross-Origin-Opener-Policy: same-origin',
+    '  ! Access-Control-Allow-Origin'];
+  if(lines.some(l=>l.length>2000)) throw new Error('a header line is over the 2,000 characters Cloudflare accepts');
+  await writeFile(PUB+'_headers',lines.join(NL)+NL);
+  console.log('✓ security headers: '+seen.size+' page scripts fingerprinted');
+}
 console.log('✓ generated 9 pages + 404, sitemap.xml, robots.txt');

@@ -1,19 +1,16 @@
 {
-  "name": "priceless-wilson",
+  "name": "aura-films-website",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "private": true,
+  "description": "Tools that build the Aura Films website. The site itself is the public/ folder and uses none of these packages.",
   "type": "commonjs",
-  "dependencies": {
-    "@21st-sdk/agent": "^0.0.14",
-    "puppeteer": "^24.40.0",
-    "sharp": "^0.35.4",
-    "zod": "^4.3.6"
+  "scripts": {
+    "build": "cd redesign && node gen.mjs",
+    "preview": "node serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "puppeteer": "^26.3.0",
+    "sharp": "^0.35.6"
   }
 }

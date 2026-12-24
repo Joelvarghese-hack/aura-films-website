@@ -27,7 +27,7 @@ const run = (cmd) => execSync(cmd, { stdio: ["ignore", "pipe", "pipe"] });
 // Assets that matter for the live site + the client's work.
 const tracked = run("git ls-files").toString().split(/\r?\n/).filter(Boolean);
 const rootAssets = tracked.filter((f) => /^[^/]+\.(png|ico|pdf)$/i.test(f));
-const paths = ["redesign", "images", "Logo", "Fonts", "netlify.toml", ...rootAssets]
+const paths = ["public", "redesign", "photos-not-on-site", "Logo", "Fonts", "wrangler.toml", ...rootAssets]
   .map((p) => `"${p}"`)
   .join(" ");
 

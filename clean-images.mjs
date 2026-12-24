@@ -1,6 +1,6 @@
 /* clean-images.mjs — web-res copies with NO watermark, for the hero + drag
- * thumbnails (which must be un-watermarked). Named images/c_<name>.jpg.
- * The watermarked images/<name>.jpg stays for the gallery + drag "opened" view.
+ * thumbnails (which must be un-watermarked). Named public/images/c_<name>.jpg.
+ * The watermarked public/images/<name>.jpg stays for the gallery + drag "opened" view.
  * Run:  node clean-images.mjs
  */
 import sharp from "sharp";
@@ -11,7 +11,7 @@ let n = 0;
 for (const name of list) {
   const src = '_originals/' + name + '.jpg';
   if (!existsSync(src)) { console.log('  (no master)', name); continue; }
-  await sharp(src).resize({ width: LONG, height: LONG, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toFile('images/c_' + name + '.jpg');
+  await sharp(src).resize({ width: LONG, height: LONG, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toFile('public/images/c_' + name + '.jpg');
   n++; process.stdout.write('.');
 }
 console.log('\nGenerated ' + n + ' clean (no-watermark) copies.');

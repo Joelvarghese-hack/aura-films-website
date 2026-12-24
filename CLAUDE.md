@@ -3,6 +3,12 @@
 ## Always Do First
 - **Invoke the `frontend-design` skill** before writing any frontend code, every session, no exceptions.
 
+## Where Things Live
+- `public/` is the live website and everything in it is open to the world. Nothing private goes there.
+- Pages and `public/_headers` are generated. Edit `redesign/gen.mjs`, `redesign/aura.css` or `redesign/aura.js`, then run `npm run build`. Never edit `public/*.html` by hand: the security headers carry a fingerprint of each inline script.
+- Photos for the site go in `public/images/`. Photos taken off the site live in `photos-not-on-site/`.
+- Never write a key, token or password into any file.
+
 ## Reference Images
 - If a reference image is provided: match layout, spacing, typography, and color exactly. Swap in placeholder content (images via `https://placehold.co/`, generic copy). Do not improve or add to the design.
 - If no reference image: design from scratch with high craft (see guardrails below).
@@ -10,7 +16,7 @@
 
 ## Local Server
 - **Always serve on localhost** — never screenshot a `file:///` URL.
-- Start the dev server: `node serve.mjs` (serves the project root at `http://localhost:3000`)
+- Start the dev server: `node serve.mjs` (serves the `public/` folder at `http://localhost:3000`)
 - `serve.mjs` lives in the project root. Start it in the background before taking any screenshots.
 - If the server is already running, do not start a second instance.
 
